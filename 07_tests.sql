@@ -4,6 +4,33 @@
 -- Прогоны проводят операции в отдельном временном магазине, затем удаляют учебные записи.
 -- Не запускать одновременно с другими прогонами на этой же базе.
 
+/*
+-- Ручные примеры на учебной копии после загрузки 05_data.sql.
+USE wine_retail;
+
+-- P1: дата, код должности (1 — кассир), только работающие (1 — да, 0 — все),
+-- выходные переменные для числа сотрудников и фонда оплаты труда.
+CALL sp_get_staff_roster('2026-11-01', 1, 1, @demo_staff, @demo_payroll);
+SELECT @demo_staff AS `Сотрудников`, @demo_payroll AS `Фонд, руб.`;
+
+-- P2: код магазина, код сотрудника, корзина, код клиента (NULL — без клиента),
+-- момент продажи, ставка бонусов в процентах, затем четыре выходные переменные.
+-- В корзине укажите коды товара и склада, количество и, если нужна, скидку в процентах.
+-- Цена берётся из истории цен на момент продажи.
+SET @demo_sold_at = NOW();
+CALL sp_create_sale(1, 1,
+    JSON_ARRAY(JSON_OBJECT('product_id', 1, 'warehouse_type_id', 1, 'quantity', 1)),
+    1, @demo_sold_at, 3, @demo_receipt, @demo_amount, @demo_stock, @demo_bonus);
+SELECT @demo_receipt AS `Код чека`, @demo_amount AS `Сумма, руб.`,
+       @demo_stock AS `Остаток`, @demo_bonus AS `Бонусы`;
+
+-- P3: начало и конец периода, коды магазина, региона, поставщика, режим,
+-- затем шесть выходных переменных. NULL снимает фильтр по региону или поставщику.
+-- Выполните после P2 в том же подключении. PREVIEW записывает сверку, оставляя чек открытым.
+CALL sp_close_period(@demo_sold_at, @demo_sold_at, 1, NULL, NULL, 'PREVIEW',
+    @demo_receipts, @demo_lines, @demo_sales, @demo_diff, @demo_errors, @demo_warnings);
+*/
+
 SET NAMES utf8mb4;
 USE wine_retail;
 
@@ -72,6 +99,9 @@ BEGIN
     DECLARE fixture_shop, fixture_product INT DEFAULT NULL;
     DECLARE sku_token VARCHAR(64) DEFAULT CONCAT('TEST-', UUID());
     DECLARE fixture_at DATETIME DEFAULT '2026-11-27 12:00:00';
+    DECLARE roster_at DATE DEFAULT '2026-11-01';
+    DECLARE fixture_employee, fixture_client INT DEFAULT 1;
+    DECLARE fixture_bonus_rate DECIMAL(5,2) DEFAULT 3;
     DECLARE sale_id, sale_cash_id, n INT;
     DECLARE q2_sales INT DEFAULT 0;
     DECLARE q2_at DATETIME;
@@ -91,29 +121,33 @@ BEGIN
 
     -- Q1+. Карта известна. Фильтр по полному номеру даёт её контакт с ведущими нулями.
     SELECT COUNT(*) INTO n FROM `client_card_contacts`
-    WHERE `bonus_card_number` = '0099000001' AND `email` = 'customer-01@wine-retail.invalid';
+    WHERE `Номер бонусной карты` = '0099000001' AND `Электронная почта` = 'customer-01@wine-retail.invalid';
     CALL sp_test_assert('Q1+', n = 1, 'Найдена одна карточка с ожидаемым контактом');
 
     -- Q1-. Несуществующий номер карты не даёт результата.
-    SELECT COUNT(*) INTO n FROM `client_card_contacts` WHERE `bonus_card_number` = '0099009999';
+    SELECT COUNT(*) INTO n FROM `client_card_contacts` WHERE `Номер бонусной карты` = '0099009999';
     CALL sp_test_assert('Q1-', n = 0, 'По отсутствующему номеру запрос вернул 0 строк');
 
     -- Q3+. Повторяем контрольную выборку для ALC-0001 по цене, запасу и продажам.
     SELECT COUNT(*) INTO n FROM `product_sales_summary`
-    WHERE `sku` = 'ALC-0001' AND `current_price` = 799 AND `stock_quantity` = 90
-      AND `total_revenue` = 7990 AND `sold_quantity` = 10 AND `receipt_count` = 7 AND `supplier_count` = 1;
+    WHERE `Артикул` = 'ALC-0001' AND `Текущая цена, руб.` = 799 AND `Остаток по сети, ед.` = 90
+      AND `Выручка, руб.` = 7990 AND `Продано, ед.` = 10 AND `Количество чеков` = 7
+      AND `Количество поставщиков` = 1 AND `Категория спроса` = 'Низкий спрос' AND `Наличие` = 'Избыток';
     CALL sp_test_assert('Q3+', n = 1, 'ALC-0001: 799 руб., запас 90, 10 единиц в 7 чеках, выручка 7990 руб.');
 
-    SELECT COUNT(*) INTO n FROM `product_sales_summary` WHERE `sku` = 'NO-SUCH-SKU';
+    SELECT COUNT(*) INTO n FROM `product_sales_summary` WHERE `Артикул` = 'NO-SUCH-SKU';
     CALL sp_test_assert('Q3-', n = 0, 'Отсутствующий товар даёт пустой результат');
 
     -- P1+. Штат кассиров на дату, число и оклад сравниваются с учебными значениями.
-    CALL sp_get_staff_roster('2026-11-01', 1, 1, @staff, @payroll);
+    SELECT 'P1+' AS `Сценарий`, 'sp_get_staff_roster' AS `Процедура`,
+           'Список работающих кассиров' AS `Что выводится`,
+           roster_at AS `Дата`, 1 AS `Код должности`, 1 AS `Только работающие (1 или 0)`;
+    CALL sp_get_staff_roster(roster_at, 1, 1, @staff, @payroll);
     CALL sp_test_assert('P1+', @staff = 10 AND @payroll = 650000, '10 кассиров, фонд 650000 руб.');
     SET err = NULL;
     BEGIN
         DECLARE CONTINUE HANDLER FOR SQLSTATE '45000' GET DIAGNOSTICS CONDITION 1 err = MESSAGE_TEXT;
-        CALL sp_get_staff_roster('2026-11-01', -1, 1, @staff, @payroll);
+        CALL sp_get_staff_roster(roster_at, -1, 1, @staff, @payroll);
     END;
     CALL sp_test_assert('P1-', err = 'Указанная должность не найдена', 'Неизвестный код должности отклонён');
 
@@ -148,18 +182,19 @@ BEGIN
     SET q2_at = fixture_at - INTERVAL 1 HOUR;
     SET basket = JSON_ARRAY(JSON_OBJECT('product_id', 101, 'warehouse_type_id', 1, 'quantity', 1));
     WHILE q2_sales < 4 DO
-        CALL sp_create_sale(fixture_shop, 1, basket, NULL, q2_at, 0,
+        CALL sp_create_sale(fixture_shop, fixture_employee, basket, NULL, q2_at, 0,
             sale_id, sale_total, balance, sale_bonus);
         SET q2_sales = q2_sales + 1;
     END WHILE;
-    SELECT COUNT(*) INTO n FROM shop_sales_summary WHERE shop_id = fixture_shop;
+    SELECT COUNT(*) INTO n FROM shop_sales_summary WHERE `Код магазина` = fixture_shop;
     CALL sp_test_assert('Q2-', n = 0, 'Магазин с четырьмя чеками отсутствует в отчёте');
 
-    CALL sp_create_sale(fixture_shop, 1, basket, NULL, q2_at, 0,
+    CALL sp_create_sale(fixture_shop, fixture_employee, basket, NULL, q2_at, 0,
         sale_id, sale_total, balance, sale_bonus);
     SELECT COUNT(*) INTO n FROM shop_sales_summary
-    WHERE shop_id = fixture_shop AND receipt_count = 5 AND shop_revenue = 1950;
-    CALL sp_test_assert('Q2+', n = 1, 'В отчёте пять чеков на общую сумму 1950 руб.');
+    WHERE `Код магазина` = fixture_shop AND `Количество чеков` = 5 AND `Выручка, руб.` = 1950
+      AND `Адрес магазина` = 'Россия, Москва, Учебная улица 01, д. Т-101, пом. Т-ПОМ-01';
+    CALL sp_test_assert('Q2+', n = 1, 'В отчёте пять чеков на 1950 руб. и адрес тестового магазина');
 
     -- T2+. Прямой расход 1 шт. из 90. Читаем остаток в транзакции и откатываем пробу.
     START TRANSACTION;
@@ -184,7 +219,13 @@ BEGIN
     -- P2+. Две позиции с разных складов: 799 + (250 × 2 × 95%) = 1274.
     SET basket = JSON_ARRAY(JSON_OBJECT('product_id', 1, 'warehouse_type_id', 1, 'quantity', 1),
                            JSON_OBJECT('product_id', 102, 'warehouse_type_id', 2, 'quantity', 2, 'discount_percent', 5));
-    CALL sp_create_sale(fixture_shop, 1, basket, 1, fixture_at, 3, sale_id, sale_total, balance, sale_bonus);
+    SELECT 'P2+' AS `Сценарий`, 'sp_create_sale' AS `Процедура`,
+           'Входные данные продажи. Цены подставляются из БД' AS `Что выводится`,
+           fixture_shop AS `Код магазина`, fixture_employee AS `Код сотрудника`,
+           basket AS `Корзина JSON`, fixture_client AS `Код клиента`,
+           fixture_at AS `Дата продажи`, fixture_bonus_rate AS `Ставка бонусов, %`;
+    CALL sp_create_sale(fixture_shop, fixture_employee, basket, fixture_client, fixture_at, fixture_bonus_rate,
+        sale_id, sale_total, balance, sale_bonus);
     SELECT cash_operation_id INTO sale_cash_id FROM receipt WHERE receipt_id = sale_id;
     SELECT sale_id IS NOT NULL AND sale_total = 1274 AND balance IS NULL AND sale_bonus = 38.22
         AND EXISTS (SELECT 1 FROM cash_operation WHERE cash_operation_id = sale_cash_id AND amount = 1274)
@@ -200,10 +241,10 @@ BEGIN
     SET err = NULL;
     BEGIN
         DECLARE CONTINUE HANDLER FOR SQLSTATE '45000' GET DIAGNOSTICS CONDITION 1 err = MESSAGE_TEXT;
-        CALL sp_create_sale(fixture_shop, 1,
+        CALL sp_create_sale(fixture_shop, fixture_employee,
             JSON_ARRAY(JSON_OBJECT('product_id', 1, 'warehouse_type_id', 1, 'quantity', 1),
                        JSON_OBJECT('product_id', 102, 'warehouse_type_id', 2, 'quantity', 9)),
-            1, fixture_at + INTERVAL 1 MINUTE, 3, @unused, @amount, @left_qty, @bonus);
+            fixture_client, fixture_at + INTERVAL 1 MINUTE, fixture_bonus_rate, @unused, @amount, @left_qty, @bonus);
     END;
     SELECT SUM(IF(operation_type IN (1, 2), quantity, -quantity)) INTO wine_balance
     FROM stock_operation WHERE shop_id = fixture_shop AND product_id = 1 AND warehouse_type_id = 1;
@@ -224,6 +265,11 @@ BEGIN
     CALL sp_test_assert('T3+', assertion_ok, 'Учётная оплата синхронизирована до 1275 руб.; есть событие CASH_SYNC');
 
     -- P3-. Сначала проверяем отказ при расхождении, затем восстанавливаем сумму.
+    SELECT 'P3-' AS `Сценарий`, 'sp_close_period' AS `Процедура`,
+           'Итоги сверки и журнал с отклонённым чеком' AS `Что выводится`,
+           fixture_at AS `Начало периода`, fixture_at AS `Конец периода`,
+           fixture_shop AS `Код магазина`, NULL AS `Код региона`,
+           NULL AS `Код поставщика`, 'POST' AS `Режим`;
     CALL sp_close_period(fixture_at, fixture_at, fixture_shop, NULL, NULL, 'POST',
         @nr, @nl, @sum, @diff, @errors, @warn);
     SELECT @nr = 0 AND @errors = 1 AND @diff = 2
@@ -237,6 +283,11 @@ BEGIN
     UPDATE receipt SET total_amount = 1274 WHERE receipt_id = sale_id;
 
     -- P3+. POST действительно проводит чистый чек, а не только рассчитывает отчёт.
+    SELECT 'P3+' AS `Сценарий`, 'sp_close_period' AS `Процедура`,
+           'Итоги сверки и журнал с проведённым чеком' AS `Что выводится`,
+           fixture_at AS `Начало периода`, fixture_at AS `Конец периода`,
+           fixture_shop AS `Код магазина`, NULL AS `Код региона`,
+           NULL AS `Код поставщика`, 'POST' AS `Режим`;
     CALL sp_close_period(fixture_at, fixture_at, fixture_shop, NULL, NULL, 'POST',
         @nr, @nl, @sum, @diff, @errors, @warn);
     SELECT @nr = 1 AND @nl = 2 AND @sum = 1274 AND @diff = 0 AND @errors = 0 AND @warn = 0
@@ -274,8 +325,21 @@ END//
 DELIMITER ;
 
 CALL sp_test_run();
-SELECT test_id, result, observation FROM workshop_results ORDER BY seq;
-SELECT COUNT(*) AS tests, SUM(result = 'PASS') AS passed, SUM(result = 'FAIL') AS failed FROM workshop_results;
+SELECT test_id AS `Сценарий`, result AS `Результат`, observation AS `Что проверено`,
+       CASE LEFT(test_id, 2)
+           WHEN 'Q1' THEN 'client_card_contacts'
+           WHEN 'Q2' THEN 'shop_sales_summary'
+           WHEN 'Q3' THEN 'product_sales_summary'
+           WHEN 'P1' THEN 'sp_get_staff_roster'
+           WHEN 'P2' THEN 'sp_create_sale'
+           WHEN 'P3' THEN 'sp_close_period'
+           WHEN 'T1' THEN 'trg_product_normalize_bi'
+           WHEN 'T2' THEN 'trg_stock_guard_bi'
+           WHEN 'T3' THEN 'trg_receipt_cash_au'
+       END AS `Объект БД`
+FROM workshop_results ORDER BY seq;
+SELECT COUNT(*) AS `Тестов`, SUM(result = 'PASS') AS `Пройдено`, SUM(result = 'FAIL') AS `Ошибок`
+FROM workshop_results;
 DROP PROCEDURE sp_test_run;
 DROP PROCEDURE sp_test_cleanup;
 DROP PROCEDURE sp_test_assert;

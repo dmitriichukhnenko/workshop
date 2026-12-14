@@ -469,6 +469,7 @@ CREATE TEMPORARY TABLE seed_movement (
 ) ENGINE=InnoDB;
 
 -- 50 исходных поступлений. Месяц неполных приходных дат принят за октябрь 2026.
+-- Для товаров 7–9 начальные поставки покрывают исходные продажи и дают остатки 0, 4 и 25 единиц.
 INSERT INTO seed_movement (stock_operation_id, product_id, shop_id, warehouse_type_id,
                           receipt_item_id, operation_type, quantity, operation_date) VALUES
     (1, 1, 1, 1, NULL, 1, 100.000, '2026-10-01 09:00:00'),
@@ -477,9 +478,9 @@ INSERT INTO seed_movement (stock_operation_id, product_id, shop_id, warehouse_ty
     (4, 4, 4, 4, NULL, 1, 100.000, '2026-10-01 09:00:00'),
     (5, 5, 5, 5, NULL, 1, 100.000, '2026-10-01 09:00:00'),
     (6, 6, 6, 6, NULL, 1, 100.000, '2026-10-01 09:00:00'),
-    (7, 7, 7, 7, NULL, 1, 100.000, '2026-10-01 09:00:00'),
-    (8, 8, 8, 8, NULL, 1, 100.000, '2026-10-01 09:00:00'),
-    (9, 9, 9, 9, NULL, 1, 100.000, '2026-10-01 09:00:00'),
+    (7, 7, 7, 7, NULL, 1, 8.000, '2026-10-01 09:00:00'),
+    (8, 8, 8, 8, NULL, 1, 14.000, '2026-10-01 09:00:00'),
+    (9, 9, 9, 9, NULL, 1, 35.000, '2026-10-01 09:00:00'),
     (10, 10, 10, 10, NULL, 1, 100.000, '2026-10-01 09:00:00'),
     (601, 101, 1, 1, NULL, 1, 6.000, '2026-10-04 09:00:00'),
     (602, 101, 2, 1, NULL, 1, 8.000, '2026-10-04 09:00:00'),
@@ -527,12 +528,15 @@ SELECT 700 + 2 * shop_id + product_id - 101, product_id, shop_id, 2, NULL, 1,
        35 + MOD(shop_id + product_id, 5) * 2, '2026-09-01 08:00:00'
 FROM shop CROSS JOIN product WHERE product_id IN (101, 102);
 
--- Поставка утром первого дня продажи покрывает весь дополнительный объём с запасом.
+-- Поставка утром первого дня продажи покрывает весь дополнительный объём.
+-- Для товаров 7–9 дополнительный объём поступает под продажи, остаток остаётся от исходной поставки.
 -- В магазине № 2 напитки из дополнительной выборки размещены на складе № 1,
 -- чтобы не менять исходный остаток товара № 2 на складе № 2.
 INSERT INTO seed_movement
 SELECT 800 + 10 * (s.shop_id - 1) + l.product_id, l.product_id, s.shop_id, l.warehouse_type_id, NULL, 1,
-       SUM(l.quantity) + 10 + 2 * MOD(s.shop_id + l.product_id, 5), TIMESTAMP(DATE(MIN(s.sold_at)), '08:00:00')
+       SUM(l.quantity) + CASE WHEN l.product_id BETWEEN 7 AND 9 THEN 0
+                             ELSE 10 + 2 * MOD(s.shop_id + l.product_id, 5) END,
+       TIMESTAMP(DATE(MIN(s.sold_at)), '08:00:00')
 FROM seed_sale s JOIN seed_sale_line l ON l.receipt_id = s.receipt_id
 WHERE s.receipt_id >= 1000 AND l.product_id BETWEEN 2 AND 10
 GROUP BY l.product_id, s.shop_id, l.warehouse_type_id;
@@ -593,7 +597,7 @@ DROP TEMPORARY TABLE seed_closed_receipt, seed_movement, seed_sale_line, seed_sa
 COMMIT;
 
 -- Точные количества в таблицах после установки.
-SELECT 'apartment' AS table_name, COUNT(*) AS row_count FROM apartment
+SELECT 'apartment' AS `Таблица`, COUNT(*) AS `Число строк` FROM apartment
 UNION ALL
 SELECT 'audit_log' AS table_name, COUNT(*) AS row_count FROM audit_log
 UNION ALL
@@ -644,4 +648,4 @@ UNION ALL
 SELECT 'supplier_product' AS table_name, COUNT(*) AS row_count FROM supplier_product
 UNION ALL
 SELECT 'warehouse_type' AS table_name, COUNT(*) AS row_count FROM warehouse_type
-ORDER BY table_name;
+ORDER BY `Таблица`;

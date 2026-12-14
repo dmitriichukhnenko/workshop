@@ -8,16 +8,16 @@ USE wine_retail;
 -- Q1. Кассир: найти контакты по номеру бонусной карты (JOIN, WHERE, ORDER BY).
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW `client_card_contacts` AS
 SELECT
-    CONCAT_WS(' ', c.surname, c.first_name, NULLIF(c.patronymic, '')) AS `client_name`,
-    c.bonus_card_number AS `bonus_card_number`,
-    DATE_FORMAT(c.birth_date, '%d.%m.%Y') AS `birth_date`,
+    CONCAT_WS(' ', c.surname, c.first_name, NULLIF(c.patronymic, '')) AS `ФИО клиента`,
+    c.bonus_card_number AS `Номер бонусной карты`,
+    DATE_FORMAT(c.birth_date, '%d.%m.%Y') AS `Дата рождения`,
     CASE c.gender
         WHEN 1 THEN 'Мужской'
         WHEN 2 THEN 'Женский'
         ELSE 'Не указан'
-    END AS `gender`,
-    ct.phone_number AS `phone_number`,
-    ct.email AS `email`
+    END AS `Пол`,
+    ct.phone_number AS `Телефон`,
+    ct.email AS `Электронная почта`
 FROM client AS c
 LEFT JOIN contact AS ct ON ct.client_id = c.client_id
 WHERE c.bonus_card_number IS NOT NULL
@@ -27,12 +27,20 @@ ORDER BY c.surname, c.first_name, c.patronymic, c.client_id;
 -- Сначала считаем товарные количества на чек, иначе JOIN размножит оплату.
 -- В отчёте остаются магазины с пятью и более оплаченными чеками без полного возврата.
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW shop_sales_summary AS
-SELECT s.shop_id, s.name AS shop_name,
-       COUNT(*) AS receipt_count,
-       SUM(COALESCE(line_totals.sold_quantity, 0)) AS sold_quantity,
-       SUM(c.amount) AS shop_revenue,
-       ROUND(AVG(c.amount), 2) AS average_receipt
+SELECT s.shop_id AS `Код магазина`, s.name AS `Магазин`,
+       CONCAT_WS(', ', ctry.name, NULLIF(rg.name, town.name), town.name, st.name,
+                 CONCAT('д. ', h.number), CONCAT('пом. ', a.number)) AS `Адрес магазина`,
+       COUNT(*) AS `Количество чеков`,
+       SUM(COALESCE(line_totals.sold_quantity, 0)) AS `Продано, ед.`,
+       SUM(c.amount) AS `Выручка, руб.`,
+       ROUND(AVG(c.amount), 2) AS `Средний чек, руб.`
 FROM shop s
+JOIN apartment a ON a.apartment_id = s.apartment_id
+JOIN house h ON h.house_id = a.house_id
+JOIN street st ON st.street_id = h.street_id
+JOIN settlement town ON town.settlement_id = st.settlement_id
+JOIN region rg ON rg.region_id = town.region_id
+JOIN country ctry ON ctry.country_id = rg.country_id
 JOIN receipt r ON r.shop_id = s.shop_id
 JOIN cash_operation c ON c.cash_operation_id = r.cash_operation_id AND c.operation_type = 1
 LEFT JOIN sale_return sr ON sr.receipt_id = r.receipt_id
@@ -40,7 +48,7 @@ LEFT JOIN (
     SELECT receipt_id, SUM(quantity) AS sold_quantity FROM receipt_item GROUP BY receipt_id
 ) line_totals ON line_totals.receipt_id = r.receipt_id
 WHERE sr.receipt_id IS NULL
-GROUP BY s.shop_id, s.name
+GROUP BY s.shop_id, s.name, ctry.name, rg.name, town.name, st.name, h.number, a.number
 HAVING COUNT(*) >= 5;
 
 -- Q3. Владелец и товаровед: спрос, запас и выручка по ассортименту всей сети.
@@ -85,9 +93,9 @@ stock AS (
 )
 
 SELECT
-    p.name AS `product_name`,
-    p.sku AS `sku`,
-    p.barcode AS `barcode`,
+    p.name AS `Наименование товара`,
+    p.sku AS `Артикул`,
+    p.barcode AS `Штрихкод`,
 
     (
         SELECT pp.price
@@ -96,31 +104,33 @@ SELECT
           AND pp.price_date <= NOW()
         ORDER BY pp.price_date DESC, pp.product_price_id DESC
         LIMIT 1
-    ) AS `current_price`,
+    ) AS `Текущая цена, руб.`,
 
-    COALESCE(su.supplier_count, 0) AS `supplier_count`,
-    COALESCE(su.supplier_list, 'Не указаны') AS `supplier_names`,
-    COALESCE(st.stock_qty, 0) AS `stock_quantity`,
-    COALESCE(sa.sold_qty, 0) AS `sold_quantity`,
-    COALESCE(sa.revenue, 0) AS `total_revenue`,
-    COALESCE(sa.receipt_count, 0) AS `receipt_count`,
+    COALESCE(su.supplier_count, 0) AS `Количество поставщиков`,
+    COALESCE(su.supplier_list, 'Не указаны') AS `Поставщики`,
+    COALESCE(st.stock_qty, 0) AS `Остаток по сети, ед.`,
+    COALESCE(sa.sold_qty, 0) AS `Продано, ед.`,
+    COALESCE(sa.revenue, 0) AS `Выручка, руб.`,
+    COALESCE(sa.receipt_count, 0) AS `Количество чеков`,
 
     RANK() OVER (
         ORDER BY COALESCE(sa.revenue, 0) DESC
-    ) AS `revenue_rank`,
+    ) AS `Место по выручке`,
 
+    -- Уровень спроса определяем по количеству единиц в продажах без полного возврата.
     CASE
-        WHEN COALESCE(sa.sold_qty, 0) > 10 THEN 'Высокий спрос'
-        WHEN COALESCE(sa.sold_qty, 0) > 5 THEN 'Средний спрос'
+        WHEN COALESCE(sa.sold_qty, 0) = 0 THEN 'Нет продаж'
+        WHEN sa.sold_qty >= 50 THEN 'Высокий спрос'
+        WHEN sa.sold_qty >= 20 THEN 'Средний спрос'
         ELSE 'Низкий спрос'
-    END AS `demand_status`,
+    END AS `Категория спроса`,
 
     CASE
         WHEN COALESCE(st.stock_qty, 0) <= 0 THEN 'Нет в наличии'
         WHEN st.stock_qty <= 5 THEN 'Заканчивается'
         WHEN st.stock_qty >= 50 THEN 'Избыток'
         ELSE 'В наличии'
-    END AS `stock_status`
+    END AS `Наличие`
 
 FROM product AS p
 LEFT JOIN sales AS sa ON sa.product_id = p.product_id
@@ -169,28 +179,28 @@ BEGIN
     END IF;
 
     SELECT
-        e.employee_id AS `employee_id`,
-        CONCAT_WS(' ', e.surname, e.first_name, e.patronymic) AS `employee_name`,
-        jp.name AS `job_title`,
-        jp.salary AS `salary`,
+        e.employee_id AS `Код сотрудника`,
+        CONCAT_WS(' ', e.surname, e.first_name, e.patronymic) AS `ФИО сотрудника`,
+        jp.name AS `Должность`,
+        jp.salary AS `Оклад, руб.`,
         CASE e.gender
             WHEN 1 THEN 'Мужской'
             WHEN 2 THEN 'Женский'
             ELSE 'Не указан'
-        END AS `gender`,
-        e.employment_date AS `employment_date`,
-        e.dismissal_date AS `dismissal_date`,
+        END AS `Пол`,
+        e.employment_date AS `Дата приёма`,
+        e.dismissal_date AS `Дата увольнения`,
         GREATEST(0, TIMESTAMPDIFF(
             YEAR,
             e.employment_date,
             LEAST(v_as_of_date, COALESCE(e.dismissal_date, v_as_of_date))
-        )) AS `years_of_service`,
+        )) AS `Стаж, лет`,
         CASE
             WHEN e.employment_date > v_as_of_date THEN 'Ещё не принят'
             WHEN e.dismissal_date IS NOT NULL AND e.dismissal_date < v_as_of_date
                 THEN 'Уволен'
             ELSE 'Работает'
-        END AS `employment_status`
+        END AS `Статус занятости`
     FROM employee e
     JOIN job_position jp ON jp.job_position_id = e.job_position_id
     WHERE (p_job_position_id IS NULL OR e.job_position_id = p_job_position_id)
@@ -586,10 +596,12 @@ BEGIN
 
     COMMIT;
     SET v_started = FALSE;
-    SELECT v_run_id AS run_id, v_mode AS mode, p_receipt_count AS receipt_count, p_item_count AS item_count,
-           p_sales_amount AS sales_amount, p_adjustment_amount AS discrepancy_amount,
-           p_error_count AS rejected_count, p_warning_count AS warning_count;
-    SELECT receipt_id, event_level, event_code, message_text, details
+    SELECT v_run_id AS `Код запуска`, v_mode AS `Режим`,
+           p_receipt_count AS `Чеков прошло сверку`, p_item_count AS `Позиций прошло сверку`,
+           p_sales_amount AS `Сумма продаж, руб.`, p_adjustment_amount AS `Расхождения, руб.`,
+           p_error_count AS `Отклонено чеков`, p_warning_count AS `Предупреждений`;
+    SELECT receipt_id AS `Код чека`, event_level AS `Уровень события`, event_code AS `Код события`,
+           message_text AS `Сообщение`, details AS `Подробности`
     FROM audit_log WHERE run_id = v_run_id ORDER BY event_id;
 END//
 
@@ -703,6 +715,6 @@ END//
 DELIMITER ;
 
 -- После загрузки данных можно выполнить эти три запроса отдельно:
--- Q1 SELECT * FROM client_card_contacts WHERE bonus_card_number = '0099000001' ORDER BY client_name, email;
--- Q2 SELECT * FROM shop_sales_summary ORDER BY shop_revenue DESC, shop_id;
--- Q3 SELECT * FROM product_sales_summary ORDER BY total_revenue DESC, sku;
+-- Q1 SELECT * FROM client_card_contacts WHERE `Номер бонусной карты` = '0099000001' ORDER BY `ФИО клиента`, `Электронная почта`;
+-- Q2 SELECT * FROM shop_sales_summary ORDER BY `Выручка, руб.` DESC, `Код магазина`;
+-- Q3 SELECT * FROM product_sales_summary ORDER BY `Выручка, руб.` DESC, `Артикул`;
