@@ -26,24 +26,33 @@ WITH sales_by_receipt AS (
     GROUP BY r.shop_id, r.receipt_id, r.total_amount
     HAVING COUNT(sr.receipt_id) = 0
 ), totals AS (
-    SELECT s.shop_id, s.name, COUNT(b.receipt_id) AS checks_sold,
+    SELECT s.shop_id, s.name, s.apartment_id, COUNT(b.receipt_id) AS checks_sold,
            COALESCE(SUM(b.units), 0) AS units, COALESCE(SUM(b.total_amount), 0) AS revenue
     FROM shop s
     LEFT JOIN sales_by_receipt b ON b.shop_id = s.shop_id
-    GROUP BY s.shop_id, s.name
+    GROUP BY s.shop_id, s.name, s.apartment_id
 ), ranked AS (
     SELECT t.*, SUM(revenue) OVER () AS network_sales, RANK() OVER (ORDER BY revenue DESC) AS place
     FROM totals t
 )
-SELECT name AS `Магазин`, checks_sold AS `Количество чеков`, units AS `Продано единиц`,
+SELECT s.name AS `Магазин`,
+       CONCAT_WS(', ', rg.name, NULLIF(n.name, rg.name), st.name,
+                 CONCAT('д. ', h.number), CONCAT('пом. ', a.number)) AS `Адрес`,
+       checks_sold AS `Количество чеков`, units AS `Продано единиц товара`,
        revenue AS `Выручка магазина`,
        COALESCE(ROUND(revenue / NULLIF(checks_sold, 0), 2), 0.00) AS `Средний чек`,
-       network_sales AS `Общая выручка`,
-       COALESCE(ROUND(100 * revenue / NULLIF(network_sales, 0), 2), 0.00) AS `Доля в выручке (%)`,
+       network_sales AS `Общая выручка сети`,
+       COALESCE(ROUND(100 * revenue / NULLIF(network_sales, 0), 2), 0.00) AS `Доля в выручке, %`,
        place AS `Место в рейтинге`,
        CASE WHEN place <= 3 THEN 'Топ-3 лидера' WHEN place <= 10 THEN 'Средний уровень'
             ELSE 'Низкий рейтинг' END AS `Категория магазина`
-FROM ranked ORDER BY revenue DESC, shop_id;
+FROM ranked s
+JOIN apartment a ON a.apartment_id = s.apartment_id
+JOIN house h ON h.house_id = a.house_id
+JOIN street st ON st.street_id = h.street_id
+JOIN settlement n ON n.settlement_id = st.settlement_id
+JOIN region rg ON rg.region_id = n.region_id
+ORDER BY revenue DESC, s.shop_id;
 
 -- Q3. Продажи, остатки и поставщиков считаем отдельно, чтобы связи не умножали суммы.
 CREATE OR REPLACE SQL SECURITY INVOKER VIEW product_sales_summary AS
@@ -79,7 +88,7 @@ SELECT p.name AS `Наименование товара`, p.sku AS `Артику
 FROM product p LEFT JOIN sales s ON s.product_id = p.product_id
 LEFT JOIN vendors v ON v.product_id = p.product_id
 LEFT JOIN balances b ON b.product_id = p.product_id
-ORDER BY COALESCE(s.revenue, 0) DESC, p.name, p.product_id;
+ORDER BY `Статус наличия`, `Остаток на складе`, `Общая выручка` DESC, p.name, p.product_id;
 
 DELIMITER //
 
@@ -262,7 +271,7 @@ BEGIN
 END//
 
 -- P3. Сверка продаж за период. Фильтр поставщика включает чек целиком.
--- RASCET сохраняет журнал. PROVEDENIE исправляет суммы и заполняет реестр.
+-- RASCET только показывает расхождения. PROVEDENIE исправляет суммы и отмечает проведённые чеки.
 CREATE OR REPLACE PROCEDURE sp_close_period(
     IN p_period_start DATETIME, IN p_period_end DATETIME,
     IN p_shop_id INT, IN p_region_id INT, IN p_supplier_id INT, IN p_mode VARCHAR(12),
@@ -272,12 +281,11 @@ CREATE OR REPLACE PROCEDURE sp_close_period(
 MODIFIES SQL DATA
 BEGIN
     DECLARE v_mode VARCHAR(12) DEFAULT COALESCE(p_mode, 'RASCET');
-    DECLARE v_run CHAR(36) CHARACTER SET ascii DEFAULT UUID();
     DECLARE v_date_type VARCHAR(32);
     DECLARE v_lock VARCHAR(64) DEFAULT CONCAT('close.', MD5(DATABASE()));
     DECLARE v_held, v_prepared, v_tx, v_done, v_day_only BOOLEAN DEFAULT FALSE;
     DECLARE v_receipt, v_employee, v_shop, v_stock, v_cash, v_client INT;
-    DECLARE v_at DATETIME;
+    DECLARE v_at, v_posted_at DATETIME;
     DECLARE v_original, v_paid, v_total, v_balance, v_preview DECIMAL(12,2);
     DECLARE v_count, v_unpriced, v_usage INT;
     DECLARE v_stock_ok BOOLEAN;
@@ -292,7 +300,7 @@ BEGIN
         IF v_prepared THEN DEALLOCATE PREPARE close_selection; END IF;
         IF v_held THEN
             DROP TEMPORARY TABLE IF EXISTS tmp_close_scope, tmp_close_prices, tmp_close_lines,
-                tmp_close_bonus, tmp_close_stock;
+                tmp_close_bonus, tmp_close_stock, tmp_close_events;
             DO RELEASE_LOCK(v_lock);
         END IF;
         RESIGNAL;
@@ -324,63 +332,6 @@ BEGIN
     IF COALESCE(v_held, 0) <> 1 THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Другая сверка ещё не завершена';
     END IF;
-    -- Создание таблиц до транзакции исключает неявную фиксацию учётных изменений.
-    CREATE TABLE IF NOT EXISTS period_close (
-        run_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-        period_start DATETIME NOT NULL,
-        period_end DATETIME NOT NULL,
-        shop_id INT DEFAULT NULL,
-        region_id INT DEFAULT NULL,
-        supplier_id INT DEFAULT NULL,
-        mode VARCHAR(12) NOT NULL,
-        closed_at DATETIME NOT NULL,
-        PRIMARY KEY (run_id),
-        CONSTRAINT chk_close_period CHECK (period_start <= period_end AND period_end <= closed_at),
-        CONSTRAINT chk_close_mode CHECK (mode IN ('RASCET', 'PROVEDENIE')),
-        CONSTRAINT fk_period_shop FOREIGN KEY (shop_id) REFERENCES shop (shop_id),
-        CONSTRAINT fk_period_region FOREIGN KEY (region_id) REFERENCES region (region_id),
-        CONSTRAINT fk_period_supplier FOREIGN KEY (supplier_id) REFERENCES supplier (supplier_id)
-    ) ENGINE=InnoDB COMMENT='Параметры запуска сверки';
-
-    CREATE TABLE IF NOT EXISTS audit_log (
-        event_id BIGINT NOT NULL AUTO_INCREMENT,
-        run_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-        event_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        receipt_id INT DEFAULT NULL,
-        event_level VARCHAR(16) NOT NULL,
-        event_code VARCHAR(48) NOT NULL,
-        message_text TEXT NOT NULL,
-        PRIMARY KEY (event_id),
-        KEY ix_log_run_event (run_id, event_id),
-        CONSTRAINT chk_log_level CHECK (event_level IN ('INFO', 'WARN', 'ERROR')),
-        CONSTRAINT fk_log_run FOREIGN KEY (run_id) REFERENCES period_close (run_id),
-        CONSTRAINT fk_log_receipt FOREIGN KEY (receipt_id) REFERENCES receipt (receipt_id)
-    ) ENGINE=InnoDB COMMENT='Журнал проверок и исправлений';
-
-    CREATE TABLE IF NOT EXISTS Reestr_Prodaj_Magazinov (
-        receipt_item_id INT NOT NULL,
-        product_id INT NOT NULL,
-        run_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-        receipt_id INT NOT NULL,
-        shop_id INT NOT NULL,
-        quantity DECIMAL(12,3) NOT NULL,
-        historical_price DECIMAL(12,2) NOT NULL,
-        original_line DECIMAL(12,2) NOT NULL,
-        calculated_line DECIMAL(12,2) NOT NULL,
-        original_receipt DECIMAL(12,2) NOT NULL,
-        original_cash DECIMAL(12,2) NOT NULL,
-        line_delta DECIMAL(12,2) NOT NULL,
-        receipt_delta DECIMAL(12,2) NOT NULL,
-        cash_delta DECIMAL(12,2) DEFAULT NULL,
-        stock_ok TINYINT NOT NULL,
-        PRIMARY KEY (receipt_item_id, product_id),
-        KEY ix_register_run (run_id, receipt_id),
-        CONSTRAINT chk_register_stock CHECK (stock_ok IN (0, 1)),
-        CONSTRAINT fk_register_line FOREIGN KEY (receipt_item_id, product_id) REFERENCES receipt_item (receipt_item_id, product_id),
-        CONSTRAINT fk_register_receipt FOREIGN KEY (receipt_id) REFERENCES receipt (receipt_id),
-        CONSTRAINT fk_register_shop FOREIGN KEY (shop_id) REFERENCES shop (shop_id),
-        CONSTRAINT fk_register_run FOREIGN KEY (run_id) REFERENCES period_close (run_id)
-    ) ENGINE=InnoDB COMMENT='Проведённые позиции и отклонения';
 
     SELECT MAX(DATA_TYPE) INTO v_date_type FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'stock_operation' AND COLUMN_NAME = 'operation_date';
@@ -397,7 +348,19 @@ BEGIN
         quantity DECIMAL(12,3) NOT NULL, original_line DECIMAL(12,2) NOT NULL,
         historical_price DECIMAL(12,2), PRIMARY KEY (receipt_item_id, product_id), KEY (receipt_id)
     ) ENGINE=InnoDB;
-    CREATE TEMPORARY TABLE tmp_close_lines LIKE Reestr_Prodaj_Magazinov;
+    CREATE TEMPORARY TABLE tmp_close_lines (
+        receipt_item_id INT NOT NULL, product_id INT NOT NULL, receipt_id INT NOT NULL, shop_id INT NOT NULL,
+        quantity DECIMAL(12,3) NOT NULL, historical_price DECIMAL(12,2) NOT NULL,
+        original_line DECIMAL(12,2) NOT NULL, calculated_line DECIMAL(12,2) NOT NULL,
+        original_receipt DECIMAL(12,2) NOT NULL, original_cash DECIMAL(12,2) NOT NULL,
+        line_delta DECIMAL(12,2) NOT NULL, receipt_delta DECIMAL(12,2) NOT NULL, cash_delta DECIMAL(12,2),
+        PRIMARY KEY (receipt_item_id, product_id), KEY (receipt_id)
+    ) ENGINE=InnoDB;
+    CREATE TEMPORARY TABLE tmp_close_events (
+        event_id INT AUTO_INCREMENT PRIMARY KEY,
+        event_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        receipt_id INT, event_level VARCHAR(16) NOT NULL, event_code VARCHAR(48) NOT NULL, message_text TEXT NOT NULL
+    ) ENGINE=InnoDB;
     CREATE TEMPORARY TABLE tmp_close_bonus (
         client_id INT PRIMARY KEY, amount DECIMAL(12,2) NOT NULL
     ) ENGINE=InnoDB;
@@ -429,10 +392,8 @@ BEGIN
 
     START TRANSACTION;
     SET v_tx = TRUE;
-    INSERT INTO period_close(run_id, period_start, period_end, shop_id, region_id, supplier_id, mode, closed_at)
-    VALUES (v_run, p_period_start, p_period_end, p_shop_id, p_region_id, p_supplier_id, v_mode, NOW());
-    INSERT INTO audit_log(run_id, event_level, event_code, message_text)
-    VALUES (v_run, IF(v_day_only, 'WARN', 'INFO'), 'STOCK_DATE',
+    INSERT INTO tmp_close_events(event_level, event_code, message_text)
+    VALUES (IF(v_day_only, 'WARN', 'INFO'), 'STOCK_DATE',
             CONCAT('stock_operation.operation_date = ', v_date_type,
             IF(v_day_only, '. Известен только день месяца. Списание сверяется по всему журналу.',
                            '. Списание сверяется в границах периода.')));
@@ -453,27 +414,23 @@ BEGIN
                 -- Взаимоблокировка может отменить всю транзакцию InnoDB.
                 IF NOT @@in_transaction THEN RESIGNAL; END IF;
                 ROLLBACK TO SAVEPOINT one_receipt;
-                INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-                VALUES (v_run, v_receipt, 'ERROR', v_code, v_error);
+                INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+                VALUES (v_receipt, 'ERROR', v_code, v_error);
             END;
 
             SELECT MAX(employee_id), MAX(shop_id), MAX(client_id), MAX(created_at),
-                   MAX(cash_operation_id), MAX(stock_operation_id), MAX(total_amount)
-            INTO v_employee, v_shop, v_client, v_at, v_cash, v_stock, v_original
+                   MAX(cash_operation_id), MAX(stock_operation_id), MAX(total_amount), MAX(posted_at)
+            INTO v_employee, v_shop, v_client, v_at, v_cash, v_stock, v_original, v_posted_at
             FROM receipt WHERE receipt_id = v_receipt FOR UPDATE;
-            SELECT COUNT(*) INTO v_count FROM receipt_item WHERE receipt_id = v_receipt FOR UPDATE;
-            IF v_count = 0 THEN
-                INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-                VALUES (v_run, v_receipt, 'WARN', 'EMPTY_RECEIPT', 'Чек не содержит позиций');
+            IF v_posted_at IS NOT NULL THEN
+                INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+                VALUES (v_receipt, 'WARN', 'ALREADY_POSTED', 'Чек уже проведён');
                 LEAVE check_one;
             END IF;
-            IF EXISTS (
-                SELECT 1 FROM receipt_item i JOIN Reestr_Prodaj_Magazinov reg
-                ON reg.receipt_item_id = i.receipt_item_id AND reg.product_id = i.product_id
-                WHERE i.receipt_id = v_receipt
-            ) OR EXISTS (SELECT 1 FROM Reestr_Prodaj_Magazinov WHERE receipt_id = v_receipt) THEN
-                INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-                VALUES (v_run, v_receipt, 'WARN', 'ALREADY_POSTED', 'В реестре уже есть позиции чека. Пропущен весь чек');
+            SELECT COUNT(*) INTO v_count FROM receipt_item WHERE receipt_id = v_receipt FOR UPDATE;
+            IF v_count = 0 THEN
+                INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+                VALUES (v_receipt, 'WARN', 'EMPTY_RECEIPT', 'Чек не содержит позиций');
                 LEAVE check_one;
             END IF;
             IF NOT EXISTS (SELECT 1 FROM employee
@@ -500,8 +457,8 @@ BEGIN
             SELECT MAX(amount) INTO v_paid FROM cash_operation WHERE cash_operation_id = v_cash FOR UPDATE;
             SELECT COUNT(*) INTO v_usage FROM receipt WHERE cash_operation_id = v_cash;
             IF v_usage > 1 THEN
-                INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-                VALUES (v_run, v_receipt, 'WARN', 'SHARED_CASH', 'Общая оплата нескольких чеков требует ручной сверки');
+                INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+                VALUES (v_receipt, 'WARN', 'SHARED_CASH', 'Общая оплата нескольких чеков требует ручной сверки');
             END IF;
             SELECT COUNT(*) > 0 INTO v_stock_ok FROM stock_operation so
             WHERE so.stock_operation_id = v_stock AND so.shop_id = v_shop AND so.operation_type = 0
@@ -513,18 +470,18 @@ BEGIN
                   AND (so.shop_id <> v_shop OR so.product_id <> i.product_id OR so.operation_type <> 0)
             ) THEN SET v_stock_ok = FALSE; END IF;
             IF NOT v_stock_ok THEN
-                INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-                VALUES (v_run, v_receipt, 'WARN', 'STOCK_LINK', 'Магазин, товар или вид движения не соответствует чеку');
+                INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+                VALUES (v_receipt, 'WARN', 'STOCK_LINK', 'Магазин, товар или вид движения не соответствует чеку');
             END IF;
 
             INSERT INTO tmp_close_lines
-                (receipt_item_id, product_id, run_id, receipt_id, shop_id, quantity, historical_price,
+                (receipt_item_id, product_id, receipt_id, shop_id, quantity, historical_price,
                  original_line, calculated_line, original_receipt, original_cash, line_delta,
-                 receipt_delta, cash_delta, stock_ok)
-            SELECT receipt_item_id, product_id, v_run, v_receipt, v_shop, quantity, historical_price,
+                 receipt_delta, cash_delta)
+            SELECT receipt_item_id, product_id, v_receipt, v_shop, quantity, historical_price,
                    original_line, ROUND(quantity * historical_price, 2), v_original, v_paid,
                    ROUND(quantity * historical_price, 2) - original_line, v_total - v_original,
-                   IF(v_usage = 1, v_total - v_paid, NULL), v_stock_ok
+                   IF(v_usage = 1, v_total - v_paid, NULL)
             FROM tmp_close_prices WHERE receipt_id = v_receipt;
 
             IF v_mode = 'PROVEDENIE' THEN
@@ -533,7 +490,7 @@ BEGIN
                   ON t.receipt_item_id = i.receipt_item_id AND t.product_id = i.product_id
                 SET i.total_amount = t.calculated_line
                 WHERE t.receipt_id = v_receipt AND t.line_delta <> 0;
-                UPDATE receipt SET receipt_id = receipt_id WHERE receipt_id = v_receipt;
+                UPDATE receipt SET posted_at = NOW() WHERE receipt_id = v_receipt;
                 IF v_usage = 1 AND v_paid <> v_total THEN
                     UPDATE cash_operation SET amount = v_total WHERE cash_operation_id = v_cash;
                 END IF;
@@ -546,8 +503,8 @@ BEGIN
                 SELECT COALESCE(SUM(amount), 0) INTO v_preview FROM tmp_close_bonus WHERE client_id = v_client;
                 SET v_balance = v_balance + v_preview;
                 IF v_balance < 0 THEN
-                    INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-                    VALUES (v_run, v_receipt, 'WARN', 'NEGATIVE_BONUS', CONCAT('Дефицит бонусов ', -v_balance));
+                    INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+                    VALUES (v_receipt, 'WARN', 'NEGATIVE_BONUS', CONCAT('Дефицит бонусов ', -v_balance));
                     IF v_mode = 'PROVEDENIE' THEN
                         INSERT INTO bonus_operation(client_id, receipt_id, operation_type, amount, operation_date)
                         VALUES (v_client, v_receipt, 3, -v_balance, v_at);
@@ -557,12 +514,8 @@ BEGIN
                     END IF;
                 END IF;
             END IF;
-            IF v_mode = 'PROVEDENIE' THEN
-                INSERT INTO Reestr_Prodaj_Magazinov
-                SELECT * FROM tmp_close_lines WHERE receipt_id = v_receipt;
-            END IF;
-            INSERT INTO audit_log(run_id, receipt_id, event_level, event_code, message_text)
-            VALUES (v_run, v_receipt, 'INFO', IF(v_mode = 'PROVEDENIE', 'POSTED', 'CALCULATED'),
+            INSERT INTO tmp_close_events(receipt_id, event_level, event_code, message_text)
+            VALUES (v_receipt, 'INFO', IF(v_mode = 'PROVEDENIE', 'POSTED', 'CALCULATED'),
                     CONCAT('Позиций ', v_count, '. Сумма ', v_original, ', расчёт ', v_total,
                            ', касса ', v_paid, IF(v_usage = 1, '', ' (общая)')));
         END check_one;
@@ -576,10 +529,12 @@ BEGIN
     WITH sold AS (
         SELECT shop_id, product_id, SUM(quantity) AS units FROM tmp_close_lines GROUP BY shop_id, product_id
     ), earlier AS (
-        SELECT reg.shop_id, reg.product_id, SUM(reg.quantity) AS units
-        FROM Reestr_Prodaj_Magazinov reg JOIN receipt r ON r.receipt_id = reg.receipt_id
-        WHERE reg.run_id <> v_run AND r.created_at BETWEEN p_period_start AND p_period_end
-        GROUP BY reg.shop_id, reg.product_id
+        SELECT r.shop_id, i.product_id, SUM(i.quantity) AS units
+        FROM receipt r JOIN receipt_item i ON i.receipt_id = r.receipt_id
+        LEFT JOIN tmp_close_lines t ON t.receipt_item_id = i.receipt_item_id AND t.product_id = i.product_id
+        WHERE r.posted_at IS NOT NULL AND t.receipt_item_id IS NULL
+          AND r.created_at BETWEEN p_period_start AND p_period_end
+        GROUP BY r.shop_id, i.product_id
     ), expenses AS (
         SELECT shop_id, product_id, SUM(quantity) AS units FROM stock_operation
         WHERE operation_type IN (0, 3)
@@ -599,8 +554,8 @@ BEGIN
     LEFT JOIN warehouse_choice w ON w.shop_id = s.shop_id AND w.product_id = s.product_id AND w.priority_no = 1
     WHERE s.units + COALESCE(e.units, 0) > COALESCE(x.units, 0);
 
-    INSERT INTO audit_log(run_id, event_level, event_code, message_text)
-    SELECT v_run, 'WARN', IF(warehouse_type_id IS NULL, 'STOCK_UNRESOLVED', 'STOCK_SHORTAGE'),
+    INSERT INTO tmp_close_events(event_level, event_code, message_text)
+    SELECT 'WARN', IF(warehouse_type_id IS NULL, 'STOCK_UNRESOLVED', 'STOCK_SHORTAGE'),
            CONCAT('Магазин №', shop_id, ', товар №', product_id, '. Недостаёт списаний на ', shortage,
                   IF(warehouse_type_id IS NULL, '. Нет данных для выбора склада',
                      CONCAT('. Вид склада №', warehouse_type_id)))
@@ -621,12 +576,12 @@ BEGIN
         FROM tmp_close_lines GROUP BY receipt_id
     ) per_check;
     SELECT COUNT(IF(event_level = 'ERROR', 1, NULL)), COUNT(IF(event_level = 'WARN', 1, NULL))
-    INTO p_error_count, p_warning_count FROM audit_log WHERE run_id = v_run;
-    INSERT INTO audit_log(run_id, event_level, event_code, message_text)
-    VALUES (v_run, 'INFO', 'FINISH', CONCAT(v_mode, '. Принято чеков ', p_receipt_count,
+    INTO p_error_count, p_warning_count FROM tmp_close_events;
+    INSERT INTO tmp_close_events(event_level, event_code, message_text)
+    VALUES ('INFO', 'FINISH', CONCAT(v_mode, '. Принято чеков ', p_receipt_count,
             ', отклонено ', p_error_count, ', предупреждений ', p_warning_count));
 
-    -- Построчный реестр на момент проверки, до исправления сумм.
+    -- Суммы по позициям до и после пересчёта.
     SELECT t.receipt_id AS `Чек`, t.receipt_item_id AS `Строка`, r.created_at AS `Дата продажи`,
            s.name AS `Магазин`, p.sku AS `Артикул`, p.name AS `Товар`, t.quantity AS `Количество`,
            t.historical_price AS `Цена на дату чека`, t.original_line AS `Учётная сумма строки`,
@@ -672,14 +627,15 @@ BEGIN
            abc.place AS `Ранг`
     FROM abc JOIN product p ON p.product_id = abc.product_id ORDER BY abc.revenue DESC, abc.product_id;
 
-    -- Журнал текущего запуска.
+    -- События текущего вызова.
     SELECT event_id AS `№`, event_time AS `Время`, receipt_id AS `Чек`,
            event_level AS `Уровень`, event_code AS `Код`, message_text AS `Сообщение`
-    FROM audit_log WHERE run_id = v_run ORDER BY event_id;
+    FROM tmp_close_events ORDER BY event_id;
 
     COMMIT;
     SET v_tx = FALSE;
-    DROP TEMPORARY TABLE tmp_close_scope, tmp_close_prices, tmp_close_lines, tmp_close_bonus, tmp_close_stock;
+    DROP TEMPORARY TABLE tmp_close_scope, tmp_close_prices, tmp_close_lines,
+        tmp_close_bonus, tmp_close_stock, tmp_close_events;
     DO RELEASE_LOCK(v_lock);
     SET v_held = FALSE;
 END//

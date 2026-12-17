@@ -248,6 +248,7 @@ CREATE TABLE receipt (
     created_at DATETIME NOT NULL,
     total_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     bonus_rate DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+    posted_at DATETIME DEFAULT NULL COMMENT 'Момент проведения чека при закрытии периода',
     PRIMARY KEY (receipt_id),
     UNIQUE KEY uq_receipt_client (receipt_id, client_id),
     UNIQUE KEY uq_receipt_stock (stock_operation_id),
@@ -314,63 +315,3 @@ CREATE TABLE bonus_operation (
     CONSTRAINT chk_bonus_amount CHECK (amount > 0),
     CONSTRAINT fk_bonus_receipt_client FOREIGN KEY (receipt_id, client_id) REFERENCES receipt (receipt_id, client_id)
 ) ENGINE=InnoDB COMMENT='Движение бонусов';
-
--- Журнал и реестр закрытия периода.
-CREATE TABLE period_close (
-    run_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    period_start DATETIME NOT NULL,
-    period_end DATETIME NOT NULL,
-    shop_id INT DEFAULT NULL,
-    region_id INT DEFAULT NULL,
-    supplier_id INT DEFAULT NULL,
-    mode VARCHAR(12) NOT NULL,
-    closed_at DATETIME NOT NULL,
-    PRIMARY KEY (run_id),
-    CONSTRAINT chk_close_period CHECK (period_start <= period_end AND period_end <= closed_at),
-    CONSTRAINT chk_close_mode CHECK (mode IN ('RASCET', 'PROVEDENIE')),
-    CONSTRAINT fk_period_shop FOREIGN KEY (shop_id) REFERENCES shop (shop_id),
-    CONSTRAINT fk_period_region FOREIGN KEY (region_id) REFERENCES region (region_id),
-    CONSTRAINT fk_period_supplier FOREIGN KEY (supplier_id) REFERENCES supplier (supplier_id)
-) ENGINE=InnoDB COMMENT='Параметры запуска сверки';
-
-CREATE TABLE audit_log (
-    event_id BIGINT NOT NULL AUTO_INCREMENT,
-    run_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    event_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    receipt_id INT DEFAULT NULL,
-    event_level VARCHAR(16) NOT NULL,
-    event_code VARCHAR(48) NOT NULL,
-    message_text TEXT NOT NULL,
-    PRIMARY KEY (event_id),
-    KEY ix_log_run_event (run_id, event_id),
-    CONSTRAINT chk_log_level CHECK (event_level IN ('INFO', 'WARN', 'ERROR')),
-    CONSTRAINT fk_log_run FOREIGN KEY (run_id) REFERENCES period_close (run_id),
-    CONSTRAINT fk_log_receipt FOREIGN KEY (receipt_id) REFERENCES receipt (receipt_id)
-) ENGINE=InnoDB COMMENT='Журнал проверок и исправлений';
-
--- В реестре сохраняются суммы до исправления. Отклонение равно расчётной сумме за вычетом учётной.
--- Для общей оплаты cash_delta равна NULL, так как доля чека в ней неизвестна.
-CREATE TABLE Reestr_Prodaj_Magazinov (
-    receipt_item_id INT NOT NULL,
-    product_id INT NOT NULL,
-    run_id CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
-    receipt_id INT NOT NULL,
-    shop_id INT NOT NULL,
-    quantity DECIMAL(12,3) NOT NULL,
-    historical_price DECIMAL(12,2) NOT NULL,
-    original_line DECIMAL(12,2) NOT NULL,
-    calculated_line DECIMAL(12,2) NOT NULL,
-    original_receipt DECIMAL(12,2) NOT NULL,
-    original_cash DECIMAL(12,2) NOT NULL,
-    line_delta DECIMAL(12,2) NOT NULL,
-    receipt_delta DECIMAL(12,2) NOT NULL,
-    cash_delta DECIMAL(12,2) DEFAULT NULL,
-    stock_ok TINYINT NOT NULL,
-    PRIMARY KEY (receipt_item_id, product_id),
-    KEY ix_register_run (run_id, receipt_id),
-    CONSTRAINT chk_register_stock CHECK (stock_ok IN (0, 1)),
-    CONSTRAINT fk_register_line FOREIGN KEY (receipt_item_id, product_id) REFERENCES receipt_item (receipt_item_id, product_id),
-    CONSTRAINT fk_register_receipt FOREIGN KEY (receipt_id) REFERENCES receipt (receipt_id),
-    CONSTRAINT fk_register_shop FOREIGN KEY (shop_id) REFERENCES shop (shop_id),
-    CONSTRAINT fk_register_run FOREIGN KEY (run_id) REFERENCES period_close (run_id)
-) ENGINE=InnoDB COMMENT='Проведённые позиции и отклонения';

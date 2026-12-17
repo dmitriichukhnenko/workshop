@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net">
   <diagram id="figure7" name="Страница-1">
-    <mxGraphModel dx="2014" dy="1143" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="1350" background="#ffffff" math="0" shadow="0">
+    <mxGraphModel dx="2014" dy="1143" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1450" pageHeight="1010" background="#ffffff" math="0" shadow="0">
       <root>
         <mxCell id="0"/>
         <mxCell id="1" parent="0"/>
@@ -37,7 +37,7 @@
         <mxCell id="bank_field_4" parent="bank" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="БИК" vertex="1">
           <mxGeometry height="30" width="140" y="120" as="geometry"/>
         </mxCell>
-        <mxCell id="bank_field_6" parent="bank" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Корр. счёт" vertex="1">
+        <mxCell id="bank_field_5" parent="bank" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Корр. счёт" vertex="1">
           <mxGeometry height="30" width="140" y="150" as="geometry"/>
         </mxCell>
         <mxCell id="client" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Клиенты" vertex="1">
@@ -64,58 +64,58 @@
         <mxCell id="contact_field_2" parent="contact" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Электронная почта" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="bonus" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Бонусы" vertex="1">
+        <mxCell id="bonus_operation" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Бонусы" vertex="1">
           <mxGeometry height="120" width="140" x="402" y="385.3" as="geometry"/>
         </mxCell>
-        <mxCell id="bonus_field_1" parent="bonus" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Тип операции" vertex="1">
+        <mxCell id="bonus_operation_field_1" parent="bonus_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Тип операции" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="bonus_field_2" parent="bonus" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сумма" vertex="1">
+        <mxCell id="bonus_operation_field_2" parent="bonus_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сумма" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="bonus_field_3" parent="bonus" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата операции" vertex="1">
+        <mxCell id="bonus_operation_field_3" parent="bonus_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата операции" vertex="1">
           <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
-        <mxCell id="position" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Должность" vertex="1">
+        <mxCell id="job_position" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Должность" vertex="1">
           <mxGeometry height="90" width="140" x="10" y="480" as="geometry"/>
         </mxCell>
-        <mxCell id="position_field_1" parent="position" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Наименование&lt;br&gt;должности" vertex="1">
+        <mxCell id="job_position_field_1" parent="job_position" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Наименование&lt;br&gt;должности" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="position_field_2" parent="position" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Оклад" vertex="1">
+        <mxCell id="job_position_field_2" parent="job_position" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Оклад" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="staff" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Сотрудники" vertex="1">
+        <mxCell id="employee" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Сотрудники" vertex="1">
           <mxGeometry height="330" width="140" x="230.6" y="596.4" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_1" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="ФИО" vertex="1">
+        <mxCell id="employee_field_1" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="ФИО" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_2" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата рождения" vertex="1">
+        <mxCell id="employee_field_2" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата рождения" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_3" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Пол" vertex="1">
+        <mxCell id="employee_field_3" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Пол" vertex="1">
           <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_4" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата начала работы" vertex="1">
+        <mxCell id="employee_field_4" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата начала работы" vertex="1">
           <mxGeometry height="30" width="140" y="120" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_5" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата увольнения" vertex="1">
+        <mxCell id="employee_field_5" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата увольнения" vertex="1">
           <mxGeometry height="30" width="140" y="150" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_6" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="СНИЛС" vertex="1">
+        <mxCell id="employee_field_6" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="СНИЛС" vertex="1">
           <mxGeometry height="30" width="140" y="180" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_7" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="ИНН" vertex="1">
+        <mxCell id="employee_field_7" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="ИНН" vertex="1">
           <mxGeometry height="30" width="140" y="210" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_8" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Адрес регистрации" vertex="1">
+        <mxCell id="employee_field_8" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Адрес регистрации" vertex="1">
           <mxGeometry height="30" width="140" y="240" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_9" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Адрес проживания" vertex="1">
+        <mxCell id="employee_field_9" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Адрес проживания" vertex="1">
           <mxGeometry height="30" width="140" y="270" as="geometry"/>
         </mxCell>
-        <mxCell id="staff_field_10" parent="staff" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номер медкнижки" vertex="1">
+        <mxCell id="employee_field_10" parent="employee" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номер медкнижки" vertex="1">
           <mxGeometry height="30" width="140" y="300" as="geometry"/>
         </mxCell>
         <mxCell id="product" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Номенклатура" vertex="1">
@@ -133,55 +133,58 @@
         <mxCell id="product_field_4" parent="product" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Штрих-код" vertex="1">
           <mxGeometry height="30" width="140" y="120" as="geometry"/>
         </mxCell>
-        <mxCell id="product_discount_percent" parent="product" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Предельная скидка, %" vertex="1">
+        <mxCell id="product_field_5" parent="product" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Предельная скидка, %" vertex="1">
           <mxGeometry height="30" width="140" y="150" as="geometry"/>
         </mxCell>
-        <mxCell id="price" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Цена" vertex="1">
+        <mxCell id="product_price" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Цена" vertex="1">
           <mxGeometry height="90" width="140" x="819" y="291.2" as="geometry"/>
         </mxCell>
-        <mxCell id="price_field_1" parent="price" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата цены" vertex="1">
+        <mxCell id="product_price_field_1" parent="product_price" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата цены" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="price_field_2" parent="price" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Цена" vertex="1">
+        <mxCell id="product_price_field_2" parent="product_price" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Цена" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="item" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Список товара в чеке" vertex="1">
+        <mxCell id="receipt_item" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Список товара в чеке" vertex="1">
           <mxGeometry height="120" width="140" x="738.5" y="467.9" as="geometry"/>
         </mxCell>
-        <mxCell id="item_field_1" parent="item" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номенклатура" vertex="1">
+        <mxCell id="receipt_item_field_1" parent="receipt_item" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номенклатура" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="item_field_2" parent="item" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Количество" vertex="1">
+        <mxCell id="receipt_item_field_2" parent="receipt_item" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Количество" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="item_field_3" parent="item" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Итого" vertex="1">
+        <mxCell id="receipt_item_field_3" parent="receipt_item" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Итого" vertex="1">
           <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
-        <mxCell id="check" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Чек" vertex="1">
-          <mxGeometry height="120" width="140" x="618.3" y="672.7" as="geometry"/>
+        <mxCell id="receipt" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Чек" vertex="1">
+          <mxGeometry height="150" width="140" x="618.3" y="642.7" as="geometry"/>
         </mxCell>
-        <mxCell id="check_field_1" parent="check" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата создания чека" vertex="1">
+        <mxCell id="receipt_field_1" parent="receipt" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата создания чека" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="check_field_2" parent="check" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сумма чека" vertex="1">
+        <mxCell id="receipt_field_2" parent="receipt" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сумма чека" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="check_bonus_rate" parent="check" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Ставка бонусов, %" vertex="1">
+        <mxCell id="receipt_field_3" parent="receipt" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Ставка бонусов, %" vertex="1">
           <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
-        <mxCell id="cash" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Касса" vertex="1">
+        <mxCell id="receipt_field_4" parent="receipt" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата проведения" vertex="1">
+          <mxGeometry height="30" width="140" y="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="cash_operation" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Касса" vertex="1">
           <mxGeometry height="150" width="140" x="490" y="830" as="geometry"/>
         </mxCell>
-        <mxCell id="cash_field_1" parent="cash" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Тип операции" vertex="1">
+        <mxCell id="cash_operation_field_1" parent="cash_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Тип операции" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="cash_field_2" parent="cash" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сумма" vertex="1">
+        <mxCell id="cash_operation_field_2" parent="cash_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сумма" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="cash_field_3" parent="cash" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Основание" vertex="1">
+        <mxCell id="cash_operation_field_3" parent="cash_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Основание" vertex="1">
           <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
-        <mxCell id="cash_field_4" parent="cash" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата" vertex="1">
+        <mxCell id="cash_operation_field_4" parent="cash_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата" vertex="1">
           <mxGeometry height="30" width="140" y="120" as="geometry"/>
         </mxCell>
         <mxCell id="shop" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Магазины" vertex="1">
@@ -193,25 +196,25 @@
         <mxCell id="shop_field_2" parent="shop" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Адрес магазина" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="stock" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Складское движение" vertex="1">
+        <mxCell id="stock_operation" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Складское движение" vertex="1">
           <mxGeometry height="150" width="140" x="1023.8" y="402" as="geometry"/>
         </mxCell>
-        <mxCell id="stock_field_1" parent="stock" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Тип операции" vertex="1">
+        <mxCell id="stock_operation_field_1" parent="stock_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Тип операции" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="stock_field_2" parent="stock" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Вид склада" vertex="1">
+        <mxCell id="stock_operation_field_2" parent="stock_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Вид склада" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="stock_field_3" parent="stock" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Количество" vertex="1">
+        <mxCell id="stock_operation_field_3" parent="stock_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Количество" vertex="1">
           <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
-        <mxCell id="stock_field_4" parent="stock" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата и время" vertex="1">
+        <mxCell id="stock_operation_field_4" parent="stock_operation" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата и время" vertex="1">
           <mxGeometry height="30" width="140" y="120" as="geometry"/>
         </mxCell>
-        <mxCell id="stock_type" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Вид склада" vertex="1">
+        <mxCell id="warehouse_type" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Вид склада" vertex="1">
           <mxGeometry height="60" width="140" x="1051" y="618.3" as="geometry"/>
         </mxCell>
-        <mxCell id="stock_type_field_1" parent="stock_type" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Наименование вида" vertex="1">
+        <mxCell id="warehouse_type_field_1" parent="warehouse_type" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Наименование вида" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
         <mxCell id="country" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Страна" vertex="1">
@@ -250,10 +253,10 @@
         <mxCell id="apartment_field_1" parent="apartment" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номер помещения" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
-        <mxCell id="pay_account" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Расчётный счёт" vertex="1">
+        <mxCell id="supplier_bank_account" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Расчётный счёт" vertex="1">
           <mxGeometry height="60" width="140" x="875" y="112" as="geometry"/>
         </mxCell>
-        <mxCell id="bank_field_5" parent="pay_account" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номер счёта" vertex="1">
+        <mxCell id="supplier_bank_account_field_1" parent="supplier_bank_account" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номер счёта" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
         </mxCell>
         <mxCell id="sale_return" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Полный возврат" vertex="1">
@@ -261,30 +264,6 @@
         </mxCell>
         <mxCell id="sale_return_field_1" parent="sale_return" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Причина возврата" vertex="1">
           <mxGeometry height="30" width="140" y="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_close" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Закрытие периода" vertex="1">
-          <mxGeometry height="120" width="140" x="889" y="1000" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_close_field_1" parent="period_close" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Границы периода" vertex="1">
-          <mxGeometry height="30" width="140" y="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_close_field_2" parent="period_close" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Режим" vertex="1">
-          <mxGeometry height="30" width="140" y="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_close_field_3" parent="period_close" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Момент запуска" vertex="1">
-          <mxGeometry height="30" width="140" y="90" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_log" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Журнал изменений" vertex="1">
-          <mxGeometry height="120" width="140" x="1165" y="1098" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_log_field_1" parent="period_log" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Код и вид события" vertex="1">
-          <mxGeometry height="30" width="140" y="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_log_field_2" parent="period_log" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Дата и время" vertex="1">
-          <mxGeometry height="30" width="140" y="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="period_log_field_3" parent="period_log" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Сообщение" vertex="1">
-          <mxGeometry height="30" width="140" y="90" as="geometry"/>
         </mxCell>
         <mxCell id="supplier_product" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Ассортимент&lt;br&gt;поставщика" vertex="1">
           <mxGeometry height="90" width="140" x="399" y="266" as="geometry"/>
@@ -295,31 +274,7 @@
         <mxCell id="supplier_product_field_2" parent="supplier_product" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Номенклатура" vertex="1">
           <mxGeometry height="30" width="140" y="60" as="geometry"/>
         </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov" parent="1" style="swimlane;shape=swimlane;html=1;startSize=30;horizontal=1;collapsible=1;rounded=0;whiteSpace=wrap;fillColor=#ffffff;swimlaneFillColor=none;strokeColor=#000000;fontColor=#000000;fontFamily=Helvetica;fontSize=12;fontStyle=0;align=center;verticalAlign=middle;spacing=0;" value="Реестр продаж" vertex="1">
-          <mxGeometry height="240" width="184" x="572" y="1060" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_1" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Позиция чека и товар" vertex="1">
-          <mxGeometry height="30" width="184" y="30" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_2" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Количество" vertex="1">
-          <mxGeometry height="30" width="184" y="60" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_3" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Цена на дату чека" vertex="1">
-          <mxGeometry height="30" width="184" y="90" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_4" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Строка до и после расчёта" vertex="1">
-          <mxGeometry height="30" width="184" y="120" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_5" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Чек и оплата до сверки" vertex="1">
-          <mxGeometry height="30" width="184" y="150" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_6" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Отклонения сумм" vertex="1">
-          <mxGeometry height="30" width="184" y="180" as="geometry"/>
-        </mxCell>
-        <mxCell id="Reestr_Prodaj_Magazinov_field_7" parent="Reestr_Prodaj_Magazinov" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#000000;fontFamily=Helvetica;fontSize=12;spacing=0;spacingLeft=5;" value="Проверка списания" vertex="1">
-          <mxGeometry height="30" width="184" y="210" as="geometry"/>
-        </mxCell>
-        <mxCell id="relation_01" edge="1" parent="1" source="supplier" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="pay_account" value="">
+        <mxCell id="fk_supplier_bank_account_supplier_id" edge="1" parent="1" source="supplier" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.55;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="supplier_bank_account" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="571" y="141.5"/>
@@ -329,13 +284,13 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_02" edge="1" parent="1" source="supplier" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.68;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="supplier_product" value="">
+        <mxCell id="fk_supplier_product_supplier_id" edge="1" parent="1" source="supplier" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.68;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="supplier_product" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_03" edge="1" parent="1" source="client" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.47;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="contact" value="">
+        <mxCell id="fk_contact_client_id" edge="1" parent="1" source="client" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.47;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="contact" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_04" edge="1" parent="1" source="client" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.17;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="check" value="">
+        <mxCell id="fk_receipt_client" edge="1" parent="1" source="client" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.17;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="365" y="355"/>
@@ -344,78 +299,78 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_05" edge="1" parent="1" source="contact" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.55;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.27;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="staff" value="">
+        <mxCell id="fk_contact_employee_id" edge="1" parent="1" source="contact" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.55;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.27;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="employee" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_06" edge="1" parent="1" source="position" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.968;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="staff" value="">
+        <mxCell id="fk_employee_job_position_id" edge="1" parent="1" source="job_position" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.968;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="employee" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_07" edge="1" parent="1" source="staff" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.48;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6;entryDx=0;entryDy=0;entryPerimeter=0;" target="check" value="">
+        <mxCell id="fk_receipt_employee" edge="1" parent="1" source="employee" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.48;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.6;entryDx=0;entryDy=0;entryPerimeter=0;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_08" edge="1" parent="1" source="bonus" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.86;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.24;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="check" value="">
+        <mxCell id="fk_bonus_receipt_client" edge="1" parent="1" source="bonus_operation" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.86;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.24;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_09" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.199;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.01;entryY=0.091;entryDx=0;entryDy=0;entryPerimeter=0;" target="price" value="">
+        <mxCell id="fk_product_price_product_id" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.199;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.01;entryY=0.091;entryDx=0;entryDy=0;entryPerimeter=0;" target="product_price" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_10" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.82;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.22;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="item" value="">
+        <mxCell id="fk_item_product" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.82;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.22;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="receipt_item" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="769.3" y="417.6"/>
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_11" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.64;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.36;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock" value="">
+        <mxCell id="fk_stock_product" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.64;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.36;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock_operation" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_12" edge="1" parent="1" source="item" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.23;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="check" value="">
+        <mxCell id="fk_item_receipt" edge="1" parent="1" source="receipt_item" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.23;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="receipt" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_13" edge="1" parent="1" source="item" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.58;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock" value="">
+        <mxCell id="fk_item_stock" edge="1" parent="1" source="receipt_item" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.58;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.8;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock_operation" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_14" edge="1" parent="1" source="check" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=.11;exitY=1;exitDx=0;exitDy=0;entryX=0.82;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="cash" value="">
+        <mxCell id="fk_receipt_cash" edge="1" parent="1" source="receipt" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=.11;exitY=1;exitDx=0;exitDy=0;entryX=0.82;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="cash_operation" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_15" edge="1" parent="1" source="check" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.96;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.06;entryDx=0;entryDy=0;entryPerimeter=0;" target="shop" value="">
+        <mxCell id="fk_receipt_shop" edge="1" parent="1" source="receipt" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.96;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.06;entryDx=0;entryDy=0;entryPerimeter=0;" target="shop" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_16" edge="1" parent="1" source="shop" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.68;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.24;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock" value="">
+        <mxCell id="fk_stock_shop" edge="1" parent="1" source="shop" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.68;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.24;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock_operation" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_17" edge="1" parent="1" source="stock" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.6;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.46;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock_type" value="">
+        <mxCell id="fk_stock_warehouse" edge="1" parent="1" source="stock_operation" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.6;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.46;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="warehouse_type" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_18" edge="1" parent="1" source="shop" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.59;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.39;entryDx=0;entryDy=0;entryPerimeter=0;" target="apartment" value="">
+        <mxCell id="fk_shop_apartment_id" edge="1" parent="1" source="shop" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.59;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.39;entryDx=0;entryDy=0;entryPerimeter=0;" target="apartment" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_19" edge="1" parent="1" source="country" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.55;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.44;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="region" value="">
+        <mxCell id="fk_region_country_id" edge="1" parent="1" source="country" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.55;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.44;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="region" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_20" edge="1" parent="1" source="region" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.49;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="settlement" value="">
+        <mxCell id="fk_settlement_region_id" edge="1" parent="1" source="region" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.49;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="settlement" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_21" edge="1" parent="1" source="settlement" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="street" value="">
+        <mxCell id="fk_street_settlement_id" edge="1" parent="1" source="settlement" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.5;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.52;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="street" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_22" edge="1" parent="1" source="street" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.45;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.523;entryY=-0.002;entryDx=0;entryDy=0;entryPerimeter=0;" target="house" value="">
+        <mxCell id="fk_house_street_id" edge="1" parent="1" source="street" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.45;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.523;entryY=-0.002;entryDx=0;entryDy=0;entryPerimeter=0;" target="house" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_23" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.494;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.604;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" value="" source="house" target="apartment">
+        <mxCell id="fk_apartment_house_id" edge="1" parent="1" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.494;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.604;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" value="" source="house" target="apartment">
           <mxGeometry relative="1" as="geometry">
             </mxGeometry>
         </mxCell>
-        <mxCell id="relation_account_bank" edge="1" parent="1" source="bank" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.58;exitDx=0;exitDy=0;entryX=0;entryY=0.48;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="pay_account" value="">
+        <mxCell id="fk_account_bank" edge="1" parent="1" source="bank" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.58;exitDx=0;exitDy=0;entryX=0;entryY=0.48;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="supplier_bank_account" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_receipt_return" edge="1" parent="1" source="check" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="sale_return" value="">
+        <mxCell id="fk_return_receipt" edge="1" parent="1" source="receipt" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="sale_return" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_refund_cash" edge="1" parent="1" source="sale_return" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.65;exitDx=0;exitDy=0;entryX=1;entryY=0.42;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="cash" value="">
+        <mxCell id="fk_cash_return" edge="1" parent="1" source="sale_return" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.65;exitDx=0;exitDy=0;entryX=1;entryY=0.42;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="cash_operation" value="">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="relation_return_employee" edge="1" parent="1" source="staff" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.96;exitDx=0;exitDy=0;entryX=0.48;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="sale_return" value="">
+        <mxCell id="fk_return_employee" edge="1" parent="1" source="employee" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.96;exitDx=0;exitDy=0;entryX=0.48;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="sale_return" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="397" y="999"/>
@@ -423,29 +378,15 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_period_log" edge="1" parent="1" source="period_close" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.44;entryDx=0;entryDy=0;entryPerimeter=0;exitPerimeter=0;" target="period_log" value="">
-          <mxGeometry relative="1" as="geometry"/>
-        </mxCell>
-        <mxCell id="relation_receipt_close" edge="1" parent="1" source="check" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.61;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.21;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="period_log" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="806" y="745.9"/>
-              <mxPoint x="1005" y="745.9"/>
-              <mxPoint x="1005" y="947"/>
-              <mxPoint x="1111" y="947"/>
-              <mxPoint x="1111" y="1123.2"/>
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_assortment_product" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.27;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.56;entryDx=0;entryDy=0;entryPerimeter=0;" target="supplier_product" value="">
+        <mxCell id="fk_supplier_product_product_id" edge="1" parent="1" source="product" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.27;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.56;entryDx=0;entryDy=0;entryPerimeter=0;" target="supplier_product" value="">
           <mxGeometry relative="1" as="geometry">
             </mxGeometry>
         </mxCell>
-        <mxCell id="relation_receipt_stock" edge="1" parent="1" source="check" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.12;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.9;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock" value="">
+        <mxCell id="fk_receipt_stock" edge="1" parent="1" source="receipt" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.12;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.9;entryDx=0;entryDy=0;entryPerimeter=0;" target="stock_operation" value="">
           <mxGeometry relative="1" as="geometry">
             </mxGeometry>
         </mxCell>
-        <mxCell id="relation_return_stock" edge="1" parent="1" source="sale_return" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.86;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.09;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="stock" value="">
+        <mxCell id="fk_stock_return" edge="1" parent="1" source="sale_return" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.86;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.09;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="stock_operation" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="804.4" y="718"/>
@@ -453,7 +394,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_staff_registration" edge="1" parent="1" source="staff" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.77;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="apartment" value="">
+        <mxCell id="fk_employee_registration_apartment" edge="1" parent="1" source="employee" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.77;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="apartment" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="438" y="850.5"/>
@@ -464,7 +405,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_staff_residence" edge="1" parent="1" source="staff" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.86;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.72;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="apartment" value="">
+        <mxCell id="fk_employee_residential_apartment" edge="1" parent="1" source="employee" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToMany;endArrow=ERmandOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.86;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.72;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="apartment" value="">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
               <mxPoint x="418" y="880.2"/>
@@ -475,58 +416,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="relation_close_supplier" edge="1" parent="1" source="supplier" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.55;exitY=0;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="period_close" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="487" y="5"/>
-              <mxPoint x="1410" y="5"/>
-              <mxPoint x="1410" y="1060"/>
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_close_region" edge="1" parent="1" source="region" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=1;exitY=0.54;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.21;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="period_close" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="1390" y="427.1"/>
-              <mxPoint x="1390" y="924"/>
-              <mxPoint x="1065" y="924"/>
-              <mxPoint x="1065" y="1025.2"/>
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_close_shop" edge="1" parent="1" source="shop" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.65;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.41;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;" target="period_close" value="">
-          <mxGeometry relative="1" as="geometry">
-            </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_register_close" edge="1" parent="1" source="period_close" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.59;exitDx=0;exitDy=0;exitPerimeter=0;entryX=1;entryY=0.35;entryDx=0;entryDy=0;entryPerimeter=0;" target="Reestr_Prodaj_Magazinov" value="">
-          <mxGeometry relative="1" as="geometry">
-            </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_register_shop" edge="1" parent="1" source="shop" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0.21;exitY=1;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0.83;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="Reestr_Prodaj_Magazinov" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="862" y="946"/>
-              <mxPoint x="724.72" y="946"/>
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_register_check" edge="1" parent="1" source="check" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.87;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.125;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="Reestr_Prodaj_Magazinov" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="469" y="777.1"/>
-              <mxPoint x="469" y="1090"/>
-            </Array>
-          </mxGeometry>
-        </mxCell>
-        <mxCell id="relation_register_line" edge="1" parent="1" source="item" style="edgeStyle=none;rounded=0;html=1;dashed=1;dashPattern=3 3;strokeColor=#000000;strokeWidth=1;startArrow=ERmandOne;endArrow=ERzeroToOne;startFill=0;endFill=0;startSize=10;endSize=10;exitX=0;exitY=0.81;exitDx=0;exitDy=0;exitPerimeter=0;entryX=0;entryY=0.3125;entryDx=0;entryDy=0;entryPerimeter=0;jumpStyle=arc;jumpSize=6;" target="Reestr_Prodaj_Magazinov" value="">
-          <mxGeometry relative="1" as="geometry">
-            <Array as="points">
-              <mxPoint x="453" y="565.1"/>
-              <mxPoint x="453" y="1135"/>
-            </Array>
-          </mxGeometry>
-        </mxCell>
-      </root>
+        </root>
     </mxGraphModel>
   </diagram>
 </mxfile>

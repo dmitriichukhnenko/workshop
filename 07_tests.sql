@@ -22,11 +22,13 @@ INSERT INTO test_results VALUES
 ('Q2.1', (SELECT COUNT(*) = 2 AND MIN(`Выручка магазина`) = 2098 AND MAX(`Выручка магазина`) = 2098
          FROM shop_sales_summary WHERE `Место в рейтинге` = 48), 'На 48-м месте две точки с выручкой по 2 098 ₽'),
 ('Q2.2', (SELECT SUM(`Место в рейтинге`=49)=0 AND SUM(`Место в рейтинге`=50
-           AND `Выручка магазина`=0 AND `Средний чек`=0)=1 FROM shop_sales_summary),
-         'После двух 48-х мест магазин без продаж занимает 50-е'),
-('Q2.3', (SELECT COUNT(*)=50 AND COUNT(DISTINCT `Категория магазина`)=3
+           AND `Выручка магазина`=0 AND `Средний чек`=0
+           AND Адрес='Краснодарский край, Краснодар, Улица Виноградных Террас, д. 54, пом. 1Н')=1
+         FROM shop_sales_summary),
+         '№ 50 без продаж занимает 50-е место, адрес в Краснодаре сохранён'),
+('Q2.3', (SELECT COUNT(*)=50 AND COUNT(DISTINCT Адрес)=50 AND COUNT(DISTINCT `Категория магазина`)=3
            AND SUM(`Количество чеков`)=1424 AND SUM(`Выручка магазина`)=2628541
-         FROM shop_sales_summary), 'После возвратов в сети 1 424 покупки на 2 628 541 ₽');
+         FROM shop_sales_summary), '50 адресов, после возвратов 1 424 покупки на 2 628 541 ₽');
 
 -- Q3. Два поставщика одного товара не должны удваивать продажи.
 INSERT INTO test_results VALUES
@@ -43,6 +45,9 @@ INSERT INTO test_results VALUES
 DELIMITER //
 BEGIN NOT ATOMIC
     DECLARE msg TEXT DEFAULT '';
+    IF @@in_transaction THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Перед автотестами завершите открытую транзакцию';
+    END IF;
     START TRANSACTION;
     INSERT INTO job_position(name,salary) VALUES ('  Старший кассир  ',75000);
     INSERT INTO test_results VALUES ('T1.1', (SELECT BINARY name = BINARY 'Старший кассир'
@@ -166,20 +171,21 @@ UPDATE cash_operation SET amount=700 WHERE cash_operation_id=@cash;
 CALL sp_close_period(@t,@t,2,NULL,NULL,'RASCET',@n,@l,@s,@d,@e,@w);
 INSERT INTO test_results VALUES ('P3.1', @n=1 AND @s=702 AND @d=2 AND @e=0
     AND (SELECT amount=700 FROM cash_operation WHERE cash_operation_id=@cash)
-    AND NOT EXISTS (SELECT 1 FROM Reestr_Prodaj_Magazinov WHERE receipt_id=@id),
-    'Расчёт нашёл разницу 2 ₽ без изменения оплаты и реестра');
+    AND (SELECT posted_at IS NULL FROM receipt WHERE receipt_id=@id),
+    'Расчёт нашёл разницу 2 ₽ без изменения оплаты и проведения чека');
 
 CALL sp_close_period(@t,@t,2,NULL,NULL,'PROVEDENIE',@n,@l,@s,@d,@e,@w);
 INSERT INTO test_results VALUES ('P3.2', @n=1 AND @l=1 AND @s=702 AND @d=2 AND @e=0 AND @w=0
     AND (SELECT amount=702 FROM cash_operation WHERE cash_operation_id=@cash)
-    AND EXISTS (SELECT 1 FROM Reestr_Prodaj_Magazinov WHERE receipt_id=@id
-                AND original_cash=700 AND cash_delta=2 AND calculated_line=702),
-    'Проведение исправило оплату с 700 до 702 ₽ и сохранило исходную сумму');
+    AND (SELECT total_amount=702 AND posted_at IS NOT NULL FROM receipt WHERE receipt_id=@id)
+    AND (SELECT posted_at IS NULL FROM receipt WHERE receipt_id=@id2),
+    'Оплата исправлена с 700 до 702 ₽, проведён только чек за выбранную секунду');
 
+SELECT posted_at INTO @posted FROM receipt WHERE receipt_id=@id;
 CALL sp_close_period(@t,@t,2,NULL,NULL,'PROVEDENIE',@n,@l,@s,@d,@e,@w);
 INSERT INTO test_results VALUES ('P3.3', @n=0 AND @s=0 AND @e=0 AND @w=1
-    AND EXISTS (SELECT 1 FROM audit_log WHERE receipt_id=@id AND event_code='ALREADY_POSTED')
-    AND (SELECT COUNT(*)=1 FROM Reestr_Prodaj_Magazinov WHERE receipt_id=@id),
+    AND @l=0 AND @d=0 AND (SELECT posted_at=@posted FROM receipt WHERE receipt_id=@id)
+    AND (SELECT amount=702 FROM cash_operation WHERE cash_operation_id=@cash),
     'Повторное проведение пропустило чек без дублей');
 
 DELIMITER //
@@ -195,18 +201,13 @@ END//
 DELIMITER ;
 
 -- P2 и P3 фиксируют изменения сами. Удаляем данные по номерам пробных чеков.
-CREATE TEMPORARY TABLE test_runs AS SELECT DISTINCT run_id FROM audit_log WHERE receipt_id=@id;
 START TRANSACTION;
-DELETE FROM Reestr_Prodaj_Magazinov WHERE receipt_id=@id;
-DELETE FROM audit_log WHERE run_id IN (SELECT run_id FROM test_runs);
-DELETE FROM period_close WHERE run_id IN (SELECT run_id FROM test_runs);
 DELETE FROM bonus_operation WHERE receipt_id IN (@id,@id2);
 DELETE FROM receipt_item WHERE receipt_id IN (@id,@id2);
 DELETE FROM receipt WHERE receipt_id IN (@id,@id2);
 DELETE FROM stock_operation WHERE stock_operation_id IN (@stock,@stock2);
 DELETE FROM cash_operation WHERE cash_operation_id IN (@cash,@cash2);
 COMMIT;
-DROP TEMPORARY TABLE test_runs;
 
 -- Если HeidiSQL скрыл итог за вкладками процедур, повторите эти два SELECT в том же сеансе.
 SELECT IF(ok,'PASS','FAIL') AS Статус, code AS Тест, expected AS Ожидание

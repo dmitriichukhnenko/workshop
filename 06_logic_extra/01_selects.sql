@@ -24,24 +24,33 @@ WITH sales_by_receipt AS (
     GROUP BY r.shop_id, r.receipt_id, r.total_amount
     HAVING COUNT(sr.receipt_id) = 0
 ), totals AS (
-    SELECT s.shop_id, s.name, COUNT(b.receipt_id) AS checks_sold,
+    SELECT s.shop_id, s.name, s.apartment_id, COUNT(b.receipt_id) AS checks_sold,
            COALESCE(SUM(b.units), 0) AS units, COALESCE(SUM(b.total_amount), 0) AS revenue
     FROM shop s
     LEFT JOIN sales_by_receipt b ON b.shop_id = s.shop_id
-    GROUP BY s.shop_id, s.name
+    GROUP BY s.shop_id, s.name, s.apartment_id
 ), ranked AS (
     SELECT t.*, SUM(revenue) OVER () AS network_sales, RANK() OVER (ORDER BY revenue DESC) AS place
     FROM totals t
 )
-SELECT name AS `Магазин`, checks_sold AS `Количество чеков`, units AS `Продано единиц`,
+SELECT s.name AS `Магазин`,
+       CONCAT_WS(', ', rg.name, NULLIF(n.name, rg.name), st.name,
+                 CONCAT('д. ', h.number), CONCAT('пом. ', a.number)) AS `Адрес`,
+       checks_sold AS `Количество чеков`, units AS `Продано единиц товара`,
        revenue AS `Выручка магазина`,
        COALESCE(ROUND(revenue / NULLIF(checks_sold, 0), 2), 0.00) AS `Средний чек`,
-       network_sales AS `Общая выручка`,
-       COALESCE(ROUND(100 * revenue / NULLIF(network_sales, 0), 2), 0.00) AS `Доля в выручке (%)`,
+       network_sales AS `Общая выручка сети`,
+       COALESCE(ROUND(100 * revenue / NULLIF(network_sales, 0), 2), 0.00) AS `Доля в выручке, %`,
        place AS `Место в рейтинге`,
        CASE WHEN place <= 3 THEN 'Топ-3 лидера' WHEN place <= 10 THEN 'Средний уровень'
             ELSE 'Низкий рейтинг' END AS `Категория магазина`
-FROM ranked ORDER BY revenue DESC, shop_id;
+FROM ranked s
+JOIN apartment a ON a.apartment_id = s.apartment_id
+JOIN house h ON h.house_id = a.house_id
+JOIN street st ON st.street_id = h.street_id
+JOIN settlement n ON n.settlement_id = st.settlement_id
+JOIN region rg ON rg.region_id = n.region_id
+ORDER BY revenue DESC, s.shop_id;
 
 -- Q3. Продажи, остатки и поставщиков считаем отдельно, чтобы связи не умножали суммы.
 WITH sales AS (
@@ -76,4 +85,4 @@ SELECT p.name AS `Наименование товара`, p.sku AS `Артику
 FROM product p LEFT JOIN sales s ON s.product_id = p.product_id
 LEFT JOIN vendors v ON v.product_id = p.product_id
 LEFT JOIN balances b ON b.product_id = p.product_id
-ORDER BY COALESCE(s.revenue, 0) DESC, p.name, p.product_id;
+ORDER BY `Статус наличия`, `Остаток на складе`, `Общая выручка` DESC, p.name, p.product_id;
