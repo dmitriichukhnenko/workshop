@@ -1,3 +1,4 @@
 /03_er_extra/render_er.py
 __pycache__/
 *.py[cod]
+.DS_Store
