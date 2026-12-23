@@ -1,5 +1,7 @@
 # Модели магазина в SILA Union
 
+[Папка проекта в SILA Union](https://rea.silaunion.ru/#link/folder/11876f3b-eac7-4489-ab5c-f5d816a08bab/04a8b7a5-e01c-42d8-b030-018294600e06) · [Альбом из 12 схем](<Модели_sila_union.pdf>) · [Обновлённые схемы в PNG](../02_models_extra/diagram_screenshots/)
+
 | Страница | Диаграмма |
 | --- | --- |
 | [1](<Модели_sila_union.pdf#page=1>) | [Организационная структура сети](https://rea.silaunion.ru/#link/model/11876f3b-eac7-4489-ab5c-f5d816a08bab/5a29a5ed-dca0-4cf3-a6dc-eb29c7d8b742) |

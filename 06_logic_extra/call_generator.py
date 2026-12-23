@@ -9,7 +9,7 @@ import tempfile
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
-EXTRA = Path(__file__).resolve().parent / "06_logic_extra"
+EXTRA = Path(__file__).resolve().parent
 INK, WINE, BG, MUTED = "#142f37", "#852444", "#f0f3f5", "#425f69"
 EMPTY = "NULL"
 SHOPS = ("1 · Москва", "2 · Химки", "3 · Санкт-Петербург", "4 · Гатчина", "50 · Краснодар")
@@ -49,7 +49,7 @@ FIELDS = {
         ("Вид склада", "2 · Торговый зал", "int", ("1 · Основной", "2 · Торговый зал"), "Коды 1–10"),
         ("Количество", "2", "decimal", (), "Больше 0, до 3 знаков после запятой"),
         ("Клиент", CLIENTS[1], "int", CLIENTS, "Код 1–50 или NULL"),
-        ("Дата и время", "2026-11-27 15:00:00", "time", (), "ГГГГ-ММ-ДД ЧЧ:ММ:СС или NULL"),
+        ("Дата и время", "2026-11-27 15:00:10", "time", (), "ГГГГ-ММ-ДД ЧЧ:ММ:СС или NULL"),
         ("Бонусы, %", "3", "decimal", (), "От 0 до 100, NULL без бонусов"),
     ],
     "P3": [
@@ -63,13 +63,13 @@ FIELDS = {
 }
 TITLES = {"P1": "Штат на дату", "P2": "Продажа", "P3": "Закрытие периода"}
 TIPS = {
-    "P1": "На 1 ноября 2026 года по должности 1 работают 50 кассиров. Фонд оплаты составляет 3 250 000 ₽.",
-    "P2": "Полный блок показывает чек, оплату, склад и бонусы, затем удаляет пробную продажу. Отдельный CALL сохраняет её.",
-    "P3": "RASCET ничего не меняет. За 2 октября 2026 года в магазине № 1 ожидается один чек на 799 ₽.",
+    "P1": "Численность и фонд оплаты указаны в первой строке. На 1 ноября 2026 года в штате 50 кассиров с общим окладом 3 250 000 ₽.",
+    "P2": "В результате видны чек, сумма, остаток и бонусы. Полный блок удаляет пробную продажу. Отдельный CALL сохраняет её.",
+    "P3": "RASCET не меняет данные. За 2 октября 2026 года в магазине № 1 ожидается один чек на 799 ₽ без отклонений.",
 }
 PRESETS = {
     "P2": {
-        "Химки · 4 штопора в запасе": ("2", "2", "101", "2", "2", "2"),
+        "Химки · два штопора по акции": ("2", "2", "101", "2", "2", "2"),
         "Москва · 100 бутылок в запасе": ("1", "1", "1", "1", "1", "1"),
         "Санкт-Петербург · остаток 5": ("3", "3", "42", "1", "1", "3"),
         "Гатчина · остаток 50": ("4", "4", "43", "1", "1", "4"),
@@ -84,7 +84,12 @@ PRESETS = {
 def templates():
     raw = (EXTRA / "02_calls.sql").read_text(encoding="utf-8-sig")
     parts = re.split(r"(?m)^-- (P[123])\..*\n", raw)
-    return {parts[i]: parts[0] + parts[i+1].strip() for i in (1, 3, 5)}
+    header = parts[0]
+    result = {parts[i]: header + parts[i+1].strip() for i in (1, 3)}
+    # Произвольный расчёт доступен отдельно от пошагового сценария.
+    result["P3"] = (header + "CALL IST04_Project.sp_close_period(NULL, NULL, NULL, NULL, NULL, 'RASCET',\n"
+                    "    @checks, @items, @sales, @diff, @errors, @warnings);")
+    return result
 
 
 def literal(value, kind):
@@ -107,7 +112,7 @@ def literal(value, kind):
     return "'" + value.replace("\\", "\\\\").replace("'", "''") + "'", error
 
 
-def compose(template, key, values):
+def compose(template, key, values, detailed=False):
     match = re.search(r"CALL ([\w.]+)\(.*?(@\w+[^;]*)\);", template, re.S)
     procedure, outputs = match.groups()
     args, issues = [], []
@@ -119,6 +124,8 @@ def compose(template, key, values):
     prefix = f"CALL {procedure}("
     sep = ", " if key == "P1" else ",\n    "
     call = prefix + ", ".join(args) + sep + outputs + ");"
+    if key == "P3" and detailed:
+        call = "SET @ist04_output = 'DETAIL';\n" + call
     return template.replace(match[0], call), call, next(iter(issues), "")
 
 
@@ -135,6 +142,11 @@ class Generator:
     def __init__(self, win):
         self.win, self.examples = win, templates()
         self.inputs, self.notes, self.key = {}, {}, None
+        self.details = tk.BooleanVar(win, value=False)
+        self.p3_mode = tk.StringVar(win, value="demo")
+        self.p3_demo = (EXTRA / "04_p3_demo.sql").read_text(encoding="utf-8-sig")
+        self.p3_restore = (EXTRA / "05_p3_restore.sql").read_text(encoding="utf-8-sig")
+        self.steps = re.split(r"(?m)(?=^-- Шаг \d+\.)", self.p3_demo)[1:]
         self.manual = False
         self.tmp = tempfile.TemporaryDirectory(prefix="IST04_Project_")
         win.title("Генератор CALL  ·  IST04_Project")
@@ -210,6 +222,9 @@ class Generator:
         self.save()
         self.key = key
         if reset:
+            if key == "P3":
+                self.details.set(False)
+                self.p3_mode.set("demo")
             self.notes.pop(key, None)
             self.inputs.pop(key, None)
         self.manual = False
@@ -227,7 +242,10 @@ class Generator:
             w.destroy()
         for col in range(4):
             self.params.columnconfigure(col, weight=0, uniform="")
-        self.copy.config(state="disabled" if self.manual else "normal")
+        self.copy.config(text="Копировать CALL", command=self.copy_call)
+        self.edit.config(state="normal")
+        self.all_sql.config(text="Копировать блок")
+        self.open_btn.config(text="Открыть в HeidiSQL")
         if self.manual:
             self.legend.config(text="Редактор SQL")
             self.tip.config(text="Текст сохраняется отдельно для каждой процедуры до закрытия окна.")
@@ -235,7 +253,18 @@ class Generator:
             self.put(self.notes.get(self.key, self.current()))
             self.enable("")
             return
-        self.legend.config(text="Готовый вызов и проверка результата")
+        offset = 0
+        if self.key == "P3":
+            modes = tk.Frame(self.params, bg=BG)
+            modes.grid(row=0, column=0, columnspan=3, sticky="w", pady=4)
+            for mode, label in (("demo", "Показ чека № 2032"), ("restore", "Восстановление"),
+                                ("params", "Свои параметры")):
+                ttk.Radiobutton(modes, text=label, variable=self.p3_mode, value=mode,
+                                command=self.show_form).pack(side="left", padx=(0, 12))
+            if self.p3_mode.get() != "params":
+                self.show_p3_script(modes)
+                return
+            offset = 1
         self.edit.config(text="Мой SQL" if self.key in self.notes else "Изменить SQL")
         self.fields = []
         cols = 4 if self.key == "P2" else 3
@@ -245,7 +274,7 @@ class Generator:
             row, col = divmod(i, cols)
             self.params.columnconfigure(col, weight=1, uniform="p")
             cell = tk.Frame(self.params, bg=BG)
-            cell.grid(row=row, column=col, sticky="ew", padx=(0, 9), pady=(2, 4))
+            cell.grid(row=row+offset, column=col, sticky="ew", padx=(0, 9), pady=(2, 4))
             tk.Label(cell, text=label, bg=BG, fg=INK, font=("Segoe UI", 10, "bold")).pack(anchor="w")
             v = tk.StringVar(value=data[i])
             self.fields.append(v)
@@ -256,13 +285,44 @@ class Generator:
             v.trace_add("write", self.refresh)
         if self.key in PRESETS:
             row = tk.Frame(self.params, bg=BG)
-            row.grid(row=2, column=0, columnspan=cols, sticky="ew")
+            row.grid(row=2+offset, column=0, columnspan=cols, sticky="ew")
             tk.Label(row, text="Пример из базы", bg=BG, fg=MUTED).pack(side="left")
             preset = ttk.Combobox(row, state="readonly", values=list(PRESETS[self.key]), width=36)
             preset.pack(side="left", padx=8)
             preset.bind("<<ComboboxSelected>>", lambda _: self.fill(preset.get()))
             self.preset = preset
+            if self.key == "P3":
+                ttk.Checkbutton(row, text="Четыре отчёта по заданию", variable=self.details,
+                                command=self.refresh).pack(side="left", padx=8)
         self.refresh()
+
+    def show_p3_script(self, modes):
+        demo = self.p3_mode.get() == "demo"
+        self.call = ""
+        self.enable("")
+        self.edit.config(text="Изменить SQL", state="disabled")
+        self.copy.config(state="disabled")
+        self.legend.config(text="04_p3_demo.sql" if demo else "05_p3_restore.sql")
+        if demo:
+            self.tip.config(text="Откройте весь файл в одной вкладке HeidiSQL или копируйте шаги по очереди. "
+                                 "После шага 2 понадобится восстановление.")
+            labels = [". ".join(step[3:].split(". ", 2)[:2]) for step in self.steps]
+            picker = ttk.Combobox(modes, state="readonly", width=36, values=labels)
+            picker.pack(side="left")
+            picker.current(0)
+            picker.bind("<<ComboboxSelected>>", lambda _: self.put(self.steps[picker.current()]))
+            self.put(self.steps[0])
+            self.all_sql.config(text="Копировать шаг")
+            self.open_btn.config(text="Открыть все шаги в HeidiSQL")
+            self.copy.config(text="Копировать все шаги", state="normal",
+                             command=lambda: self.copy_text(self.p3_demo))
+            self.status.config(text="Выполняйте только выделенный шаг, включая строки DELIMITER.")
+        else:
+            self.put(self.p3_restore)
+            self.all_sql.config(text="Копировать файл")
+            self.tip.config(text="Выполните файл целиком после показа или остановки на шаге 2–5. "
+                                 "Можно использовать новое подключение.")
+            self.status.config(text="Ожидаем оплату 702 ₽ и пустую дату проведения.")
 
     def fill(self, name):
         for i, value in enumerate(PRESETS[self.key][name]):
@@ -277,9 +337,10 @@ class Generator:
         self.sql.edit_reset()
         self.sql.mark_set("insert", "1.0")
         self.sql.see("1.0")
-        if not self.manual:
+        if not self.manual and self.call:
             i = text.index(self.call)
             self.sql.tag_add("call", f"1.0+{i}c", f"1.0+{i+len(self.call)}c")
+        if not self.manual:
             self.sql.config(state="disabled")
 
     def refresh(self, *_):
@@ -290,11 +351,15 @@ class Generator:
             name = next((name for name, items in PRESETS[self.key].items()
                          if codes[:len(items)] == items), "Свои параметры")
             self.preset.set(name)
-        sql, self.call, error = compose(self.examples[self.key], self.key, values)
+        detailed = self.key == "P3" and self.details.get()
+        self.legend.config(text="Позиции, магазины, ABC и события" if detailed else "Результат вызова в одной таблице")
+        sql, self.call, error = compose(self.examples[self.key], self.key, values, detailed)
         self.put(sql)
         tip = TIPS[self.key]
         if self.key == "P3" and values[-1].strip() == "PROVEDENIE":
             tip = "Проведение исправит суммы и отметит чеки как проведённые. Для предварительной сверки выберите RASCET."
+        if detailed:
+            tip += " Заполненные OUT-параметры доступны в этом же подключении."
         self.tip.config(text=tip)
         self.enable(error)
 
@@ -319,7 +384,10 @@ class Generator:
 
     def open_sql(self):
         exe = heidi_path()
-        if not exe or not self.current().strip():
+        # PREPARE и переменные шагов P3 существуют только в одном подключении.
+        demo = self.key == "P3" and self.p3_mode.get() == "demo"
+        sql = self.p3_demo if demo else self.current()
+        if not exe or not sql.strip():
             return
         args = [exe]
         if self.session.get().strip():
@@ -327,9 +395,12 @@ class Generator:
         try:
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8-sig", prefix=self.key+"_",
                                              suffix=".sql", dir=self.tmp.name, delete=False) as f:
-                f.write(self.current() + "\n")
+                f.write(sql.rstrip() + "\n")
             subprocess.Popen([*args, f.name])
-            self.status.config(text="Файл передан в HeidiSQL. Проверьте подключение и текст перед F9.", fg=INK)
+            tip = ("Файл открыт. Выполняйте только выделенный шаг в том же подключении."
+                   if demo
+                   else "Файл передан в HeidiSQL. Проверьте подключение и текст перед F9.")
+            self.status.config(text=tip, fg=INK)
         except OSError as exc:
             messagebox.showerror("HeidiSQL", str(exc))
 
@@ -339,7 +410,7 @@ if __name__ == "__main__":
     try:
         app = Generator(root)
     except OSError as exc:
-        messagebox.showerror("Генератор CALL", f"Проверьте папку 06_logic_extra рядом со скриптом.\n{exc}")
+        messagebox.showerror("Генератор CALL", f"Проверьте SQL-файлы рядом со скриптом.\n{exc}")
         root.destroy()
     else:
         root.mainloop()

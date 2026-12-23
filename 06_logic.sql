@@ -119,20 +119,29 @@ BEGIN
       AND (v_active = 0 OR (e.employment_date <= v_day
                            AND (e.dismissal_date IS NULL OR e.dismissal_date >= v_day)));
 
-    SELECT e.employee_id AS `Код сотрудника`,
-           CONCAT_WS(' ', e.surname, e.first_name, e.patronymic) AS `ФИО`,
-           j.name AS `Должность`, j.salary AS `Оклад`,
-           CASE e.gender WHEN 1 THEN 'Мужской' WHEN 2 THEN 'Женский' ELSE 'Не указан' END AS `Пол`,
-           e.employment_date AS `Дата приёма`, e.dismissal_date AS `Дата увольнения`,
-           GREATEST(0, TIMESTAMPDIFF(YEAR, e.employment_date,
-               LEAST(v_day, COALESCE(e.dismissal_date, v_day)))) AS `Стаж (полных лет)`,
-           CASE WHEN e.employment_date > v_day THEN 'Ещё не принят'
-                WHEN e.dismissal_date < v_day THEN 'Уволен' ELSE 'Работает' END AS `Статус на дату`
-    FROM employee e JOIN job_position j ON j.job_position_id = e.job_position_id
-    WHERE (p_job_position_id IS NULL OR j.job_position_id = p_job_position_id)
-      AND (v_active = 0 OR (e.employment_date <= v_day
-                           AND (e.dismissal_date IS NULL OR e.dismissal_date >= v_day)))
-    ORDER BY j.name, e.surname, e.first_name, e.employee_id;
+    IF COALESCE(@ist04_output, '') <> 'OUT' THEN
+        -- Итоги показываем один раз, рядом с первой строкой штатного расписания.
+        WITH staff AS (
+            SELECT e.*, j.name AS job_name, j.salary,
+                   ROW_NUMBER() OVER (ORDER BY j.name, e.surname, e.first_name, e.employee_id) AS row_num
+            FROM employee e JOIN job_position j ON j.job_position_id = e.job_position_id
+            WHERE (p_job_position_id IS NULL OR j.job_position_id = p_job_position_id)
+              AND (v_active = 0 OR (e.employment_date <= v_day
+                                   AND (e.dismissal_date IS NULL OR e.dismissal_date >= v_day)))
+        )
+        SELECT employee_id AS `Код сотрудника`,
+               CONCAT_WS(' ', surname, first_name, patronymic) AS `ФИО`,
+               job_name AS `Должность`, salary AS `Оклад`,
+               CASE gender WHEN 1 THEN 'Мужской' WHEN 2 THEN 'Женский' ELSE 'Не указан' END AS `Пол`,
+               employment_date AS `Дата приёма`, dismissal_date AS `Дата увольнения`,
+               GREATEST(0, TIMESTAMPDIFF(YEAR, employment_date,
+                   LEAST(v_day, COALESCE(dismissal_date, v_day)))) AS `Стаж (полных лет)`,
+               CASE WHEN employment_date > v_day THEN 'Ещё не принят'
+                    WHEN dismissal_date < v_day THEN 'Уволен' ELSE 'Работает' END AS `Статус на дату`,
+               IF(row_num = 1, p_employee_count, NULL) AS `Численность`,
+               IF(row_num = 1, p_total_payroll, NULL) AS `Фонд оплаты труда`
+        FROM staff ORDER BY row_num;
+    END IF;
 END//
 
 -- P2. Продажа одной позиции. Остаток считаем по магазину, списание относим к выбранному складу.
@@ -268,6 +277,11 @@ BEGIN
         p_stock_after = v_stock - p_quantity, p_bonus_earned = v_bonus;
     COMMIT;
     SET v_tx = FALSE;
+
+    IF COALESCE(@ist04_output, '') <> 'OUT' THEN
+        SELECT p_receipt_id AS Чек, p_total_amount AS Сумма,
+               p_stock_after AS Остаток, p_bonus_earned AS Бонусы;
+    END IF;
 END//
 
 -- P3. Сверка продаж за период. Фильтр поставщика включает чек целиком.
@@ -280,6 +294,7 @@ CREATE OR REPLACE PROCEDURE sp_close_period(
 )
 MODIFIES SQL DATA
 BEGIN
+    DECLARE v_details BOOLEAN DEFAULT COALESCE(@ist04_output, '') = 'DETAIL';
     DECLARE v_mode VARCHAR(12) DEFAULT COALESCE(p_mode, 'RASCET');
     DECLARE v_date_type VARCHAR(32);
     DECLARE v_lock VARCHAR(64) DEFAULT CONCAT('close.', MD5(DATABASE()));
@@ -306,6 +321,8 @@ BEGIN
         RESIGNAL;
     END;
 
+    -- Подробный отчёт включается только для одного вызова.
+    IF v_details THEN SET @ist04_output = NULL; END IF;
     IF p_period_start IS NULL OR p_period_end IS NULL
        OR p_period_start > p_period_end OR p_period_end > NOW()
        OR p_period_end > DATE_ADD(p_period_start, INTERVAL 366 DAY) THEN
@@ -581,56 +598,63 @@ BEGIN
     VALUES ('INFO', 'FINISH', CONCAT(v_mode, '. Принято чеков ', p_receipt_count,
             ', отклонено ', p_error_count, ', предупреждений ', p_warning_count));
 
-    -- Суммы по позициям до и после пересчёта.
-    SELECT t.receipt_id AS `Чек`, t.receipt_item_id AS `Строка`, r.created_at AS `Дата продажи`,
-           s.name AS `Магазин`, p.sku AS `Артикул`, p.name AS `Товар`, t.quantity AS `Количество`,
-           t.historical_price AS `Цена на дату чека`, t.original_line AS `Учётная сумма строки`,
-           t.calculated_line AS `Расчётная сумма строки`, t.line_delta AS `Отклонение`,
-           t.original_receipt AS `Исходная сумма чека`, t.original_cash AS `Исходная сумма кассы`
-    FROM tmp_close_lines t
-    JOIN receipt r ON r.receipt_id = t.receipt_id
-    JOIN shop s ON s.shop_id = t.shop_id
-    JOIN product p ON p.product_id = t.product_id
-    ORDER BY t.receipt_id, t.receipt_item_id, t.product_id;
+    IF v_details THEN
+        -- Суммы по позициям до и после пересчёта.
+        SELECT t.receipt_id AS `Чек`, t.receipt_item_id AS `Строка`, r.created_at AS `Дата продажи`,
+               s.name AS `Магазин`, p.sku AS `Артикул`, p.name AS `Товар`, t.quantity AS `Количество`,
+               t.historical_price AS `Цена на дату чека`, t.original_line AS `Учётная сумма строки`,
+               t.calculated_line AS `Расчётная сумма строки`, t.line_delta AS `Отклонение`,
+               t.original_receipt AS `Исходная сумма чека`, t.original_cash AS `Исходная сумма кассы`
+        FROM tmp_close_lines t
+        JOIN receipt r ON r.receipt_id = t.receipt_id
+        JOIN shop s ON s.shop_id = t.shop_id
+        JOIN product p ON p.product_id = t.product_id
+        ORDER BY r.created_at, t.receipt_id, t.receipt_item_id, t.product_id;
 
-    -- Доли и ранги магазинов по расчётной выручке.
-    WITH stores AS (
-        SELECT shop_id, COUNT(DISTINCT receipt_id) AS checks_sold, SUM(calculated_line) AS revenue
-        FROM tmp_close_lines GROUP BY shop_id
-    )
-    SELECT s.name AS `Магазин`,
-           CONCAT_WS(', ', rg.name, NULLIF(n.name, rg.name), st.name,
-                     CONCAT('д. ', h.number), CONCAT('пом. ', a.number)) AS `Адрес`,
-           b.checks_sold AS `Чеков`, b.revenue AS `Выручка`,
-           COALESCE(ROUND(100 * b.revenue / NULLIF(SUM(b.revenue) OVER (), 0), 2), 0) AS `Доля, %`,
-           RANK() OVER (ORDER BY b.revenue DESC) AS `Ранг`
-    FROM stores b JOIN shop s ON s.shop_id = b.shop_id
-    JOIN apartment a ON a.apartment_id = s.apartment_id JOIN house h ON h.house_id = a.house_id
-    JOIN street st ON st.street_id = h.street_id JOIN settlement n ON n.settlement_id = st.settlement_id
-    JOIN region rg ON rg.region_id = n.region_id
-    ORDER BY b.revenue DESC, s.shop_id;
+        -- Доли и ранги магазинов по расчётной выручке.
+        WITH stores AS (
+            SELECT shop_id, COUNT(DISTINCT receipt_id) AS checks_sold, SUM(calculated_line) AS revenue
+            FROM tmp_close_lines GROUP BY shop_id
+        )
+        SELECT s.shop_id AS `Код магазина`, s.name AS `Магазин`,
+               CONCAT_WS(', ', rg.name, NULLIF(n.name, rg.name), st.name,
+                         CONCAT('д. ', h.number), CONCAT('пом. ', a.number)) AS `Адрес`,
+               b.checks_sold AS `Чеков`, b.revenue AS `Выручка`,
+               COALESCE(ROUND(100 * b.revenue / NULLIF(SUM(b.revenue) OVER (), 0), 2), 0) AS `Доля, %`,
+               RANK() OVER (ORDER BY b.revenue DESC) AS `Ранг`
+        FROM stores b JOIN shop s ON s.shop_id = b.shop_id
+        JOIN apartment a ON a.apartment_id = s.apartment_id JOIN house h ON h.house_id = a.house_id
+        JOIN street st ON st.street_id = h.street_id JOIN settlement n ON n.settlement_id = st.settlement_id
+        JOIN region rg ON rg.region_id = n.region_id
+        ORDER BY b.revenue DESC, s.shop_id;
 
-    -- ABC-класс определяет накопленная доля до добавления товара.
-    WITH by_product AS (
-        SELECT product_id, SUM(calculated_line) AS revenue FROM tmp_close_lines GROUP BY product_id
-    ), abc AS (
-        SELECT product_id, revenue, SUM(revenue) OVER () AS total,
-               SUM(revenue) OVER (ORDER BY revenue DESC, product_id ROWS UNBOUNDED PRECEDING) AS running,
-               RANK() OVER (ORDER BY revenue DESC) AS place
-        FROM by_product
-    )
-    SELECT p.name AS `Товар`, abc.revenue AS `Выручка`,
-           COALESCE(ROUND(100 * abc.revenue / NULLIF(abc.total, 0), 2), 0) AS `Доля, %`,
-           COALESCE(ROUND(100 * abc.running / NULLIF(abc.total, 0), 2), 0) AS `Накопленная доля, %`,
-           CASE WHEN (abc.running - abc.revenue) * 100 < abc.total * 80 THEN 'A'
-                WHEN (abc.running - abc.revenue) * 100 < abc.total * 95 THEN 'B' ELSE 'C' END AS `Класс ABC`,
-           abc.place AS `Ранг`
-    FROM abc JOIN product p ON p.product_id = abc.product_id ORDER BY abc.revenue DESC, abc.product_id;
+        -- ABC-класс определяет накопленная доля до добавления товара.
+        WITH by_product AS (
+            SELECT product_id, SUM(calculated_line) AS revenue FROM tmp_close_lines GROUP BY product_id
+        ), abc AS (
+            SELECT product_id, revenue, SUM(revenue) OVER () AS total,
+                   SUM(revenue) OVER (ORDER BY revenue DESC, product_id ROWS UNBOUNDED PRECEDING) AS running,
+                   RANK() OVER (ORDER BY revenue DESC) AS place
+            FROM by_product
+        )
+        SELECT p.product_id AS `Код товара`, p.name AS `Товар`, p.sku AS `Артикул`,
+               abc.revenue AS `Выручка`,
+               COALESCE(ROUND(100 * abc.revenue / NULLIF(abc.total, 0), 2), 0) AS `Доля, %`,
+               COALESCE(ROUND(100 * abc.running / NULLIF(abc.total, 0), 2), 0) AS `Накопленная доля, %`,
+               CASE WHEN (abc.running - abc.revenue) * 100 < abc.total * 80 THEN 'A'
+                    WHEN (abc.running - abc.revenue) * 100 < abc.total * 95 THEN 'B' ELSE 'C' END AS `Класс ABC`,
+               abc.place AS `Ранг`
+        FROM abc JOIN product p ON p.product_id = abc.product_id ORDER BY abc.revenue DESC, abc.product_id;
 
-    -- События текущего вызова.
-    SELECT event_id AS `№`, event_time AS `Время`, receipt_id AS `Чек`,
-           event_level AS `Уровень`, event_code AS `Код`, message_text AS `Сообщение`
-    FROM tmp_close_events ORDER BY event_id;
+        -- События текущего вызова.
+        SELECT event_id AS `№`, event_time AS `Время`, receipt_id AS `Чек`,
+               event_level AS `Уровень`, event_code AS `Код`, message_text AS `Сообщение`
+        FROM tmp_close_events ORDER BY event_id;
+    ELSEIF COALESCE(@ist04_output, '') <> 'OUT' THEN
+        SELECT p_receipt_count AS Чеков, p_item_count AS Строк, p_sales_amount AS Продажи,
+               p_adjustment_amount AS Отклонения, p_error_count AS Ошибки,
+               p_warning_count AS Предупреждения;
+    END IF;
 
     COMMIT;
     SET v_tx = FALSE;
